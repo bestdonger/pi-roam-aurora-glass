@@ -1,7 +1,6 @@
-/* Keep the same glass on hover and press as on the sent bubble. */
 .aurora [data-composer] [data-composer-field] {
-  background: var(--aurora-message);
-  border-color: #d0edff38;
+  background: var(--aurora-composer, var(--aurora-message));
+  border-color: light-dark(#26466338, #d0edff38);
   border-radius: var(--r18);
   backdrop-filter: var(--aurora-frost);
   box-shadow: var(--aurora-rim);
@@ -18,7 +17,7 @@
   [data-chip-id]:not([data-selected])
   [data-chip-kind]:not([data-upload="failed"], [data-mention-unavailable]) {
   border-radius: var(--r6);
-  background: #0c223e66;
+  background: light-dark(#dfeaf3bd, #0c223e66);
   box-shadow: inset 0 0 0 1px var(--aurora-line);
 }
 
@@ -26,10 +25,14 @@
 .aurora
   :is([data-transcript-markdown], [data-transcript-context])
   [data-code-snippet][data-variant="block"] {
-  background: linear-gradient(115deg, #091d33cc, #121632cc);
+  background: linear-gradient(
+    115deg,
+    light-dark(#f5f9fdfa, #091d33cc),
+    light-dark(#f7f8fcfa, #121632cc)
+  );
   border-radius: var(--r14);
   box-shadow: inset 0 0 0 1px var(--aurora-line);
-  color: #e0ebff;
+  color: light-dark(#1f354a, #e0ebff);
 }
 /* The copy overlay and its edge fade share the native gray fill. */
 .aurora
@@ -50,13 +53,13 @@
   :is([data-transcript-markdown], [data-transcript-context])
   [data-code-snippet]
   [data-copy-state="idle"] {
-  color: #b4e9ff;
+  color: light-dark(#275373, #b4e9ff);
 }
 .aurora
   :is([data-transcript-markdown], [data-transcript-context])
   [data-code-snippet][data-variant="block"]
   [data-copy-state]:is(:hover, :focus-visible) {
-  background: #20405c;
+  background: light-dark(#e1edf5, #20405c);
   box-shadow: inset 0 0 0 1px var(--aurora-strong);
 }
 .aurora :is([data-transcript-markdown], [data-transcript-context]) table {
@@ -74,8 +77,8 @@
   padding-inline: clamp(8px, 1.6vw, 16px);
 }
 .aurora :is([data-transcript-markdown], [data-transcript-context]) th {
-  background: #94eaff14;
-  color: #bcfff4;
+  background: light-dark(#146e780e, #94eaff14);
+  color: light-dark(#12524c, #bcfff4);
 }
 .aurora
   :is([data-transcript-markdown], [data-transcript-context])
@@ -92,23 +95,27 @@
   border-start-end-radius: var(--r14);
 }
 .aurora :is([data-transcript-markdown], [data-transcript-context]) tbody td {
-  border-block-start: 1px solid #c8eaff20;
+  border-block-start: 1px solid light-dark(#25456420, #c8eaff20);
 }
 .aurora
   :is([data-transcript-markdown], [data-transcript-context])
   code[data-variant="soft"] {
-  background: #83cffa18;
-  color: #c3f4ff;
+  background: light-dark(#135f8a10, #83cffa18);
+  color: light-dark(#104c70, #c3f4ff);
   box-shadow: inset 0 0 0 1px var(--aurora-weak);
   border-radius: var(--r6);
 }
 .aurora [data-composer-send]:enabled {
   background: var(--aurora-accent);
-  color: #060b20;
+  color: light-dark(white, #060b20);
   border-radius: 50%;
 }
 .aurora [data-composer-send]:enabled:hover {
-  background: color-mix(in srgb, var(--aurora-accent) 65%, white);
+  background: color-mix(
+    in srgb,
+    var(--aurora-accent) 65%,
+    light-dark(black, white)
+  );
 }
 .aurora [data-transcript-user="own"] > :first-child {
   background: var(--aurora-message);
@@ -159,7 +166,7 @@
   [data-chip-id]:not([data-selected])
   [data-mention-type]:not([data-mention-unavailable]) {
   border-radius: var(--r6);
-  background: #83cffa18;
+  background: light-dark(#135f8a10, #83cffa18);
   box-shadow: inset 0 0 0 1px var(--aurora-weak);
 }
 .aurora
@@ -175,7 +182,7 @@
   background: var(--aurora-inset);
   border-inline-start: 3px solid var(--aurora-accent);
   border-radius: var(--r10);
-  color: #d2e4f5;
+  color: light-dark(#324760, #d2e4f5);
 }
 
 /* Scope to the result cards, leaving review threads and file previews alone. */
@@ -234,7 +241,7 @@
   --semantic-color-text-negative: var(--aurora-error);
   --semantic-color-icon-negative: var(--aurora-error);
   transition-property: box-shadow;
-  --semantic-color-border-secondary: #ffadb448;
+  --semantic-color-border-secondary: light-dark(#ae264148, #ffadb448);
   background: var(--aurora-error-bg);
   color: var(--aurora-error);
   border-radius: var(--r14);
@@ -243,7 +250,11 @@
 /* Run details. Keep nested calls compact and the code surface steady over the moving sky. */
 .aurora [data-transcript-steps]:has([data-transcript-step]) {
   padding: 16px 12px 24px;
-  background: linear-gradient(135deg, #12283e99, #111932b3);
+  background: linear-gradient(
+    135deg,
+    light-dark(#ffffffb8, #12283e99),
+    light-dark(#f4f8febd, #111932b3)
+  );
   border-radius: var(--r14);
 }
 .aurora [data-transcript-step] {
@@ -254,8 +265,8 @@
   --timeline-pad: 8px;
   --timeline-gap: 12px;
   --semantic-color-icon-secondary: var(--aurora-accent);
-  --semantic-color-text-secondary: #bbcade;
-  --semantic-color-border-secondary: #9edce733;
+  --semantic-color-text-secondary: light-dark(#364e64, #bbcade);
+  --semantic-color-border-secondary: light-dark(#304d6833, #9edce733);
   --semantic-color-text-negative: var(--aurora-error);
   --semantic-color-icon-negative: var(--aurora-error);
 }
@@ -270,11 +281,15 @@
   border-radius: var(--r10);
 }
 .aurora [data-transcript-step] button[data-panel-open] {
-  background: linear-gradient(100deg, #81ebde19, #b0bdff0a);
-  color: #c0fff3;
+  background: linear-gradient(
+    100deg,
+    light-dark(#00857512, #81ebde19),
+    light-dark(#7056c00c, #b0bdff0a)
+  );
+  color: light-dark(#08564b, #c0fff3);
 }
 .aurora [data-transcript-step] button[aria-expanded]:hover {
-  background-color: #bce6ff10;
+  background-color: light-dark(#2f5c8010, #bce6ff10);
 }
 /* Leave the summary in the accessible name when its full text is visible below. */
 .aurora
@@ -300,7 +315,7 @@
       > span:first-child
       > span:first-child
   ) {
-  color: #a4dedf;
+  color: light-dark(#155450, #a4dedf);
   font: 550 0.8125rem/1.5 var(--semantic-typography-ui-primary-font-family);
 }
 .aurora
@@ -317,9 +332,9 @@
     [data-ssh-install-command]
   ) {
   border-radius: var(--r14);
-  background: #091528e8;
-  box-shadow: inset 0 0 0 1px #afdbff24;
-  color: #e0ebff;
+  background: light-dark(#f7f9fd, #091528e8);
+  box-shadow: inset 0 0 0 1px light-dark(#24486524, #afdbff24);
+  color: light-dark(#1f354a, #e0ebff);
 }
 .aurora [data-transcript-step] [data-step-code] code {
   font-size: 0.875rem;
@@ -330,8 +345,8 @@
   :is([data-step-error], [data-tools-code-error])
   [data-code-snippet] {
   background: var(--aurora-error-bg);
-  box-shadow: inset 0 0 0 1px #ffadb448;
-  color: #ffd3d6;
+  box-shadow: inset 0 0 0 1px light-dark(#ae264148, #ffadb448);
+  color: light-dark(#861a31, #ffd3d6);
 }
 .aurora :is([data-transcript-markdown], [data-transcript-context]) {
   & h1 {
@@ -364,7 +379,7 @@
     line-height: 1.6;
   }
   & a[href] {
-    color: var(--aurora-accent);
+    color: var(--aurora-link);
     text-underline-offset: 3px;
   }
 }
@@ -407,7 +422,7 @@
     color: var(--aurora-text);
   }
   & button[aria-expanded][aria-controls] {
-    color: var(--aurora-accent);
+    color: var(--aurora-link);
     border-radius: var(--r6);
   }
   & time {
@@ -457,7 +472,7 @@
     --semantic-color-border-edge: var(--aurora-accent);
   }
   & [data-subagents-count="running"] {
-    color: var(--aurora-accent);
+    color: var(--aurora-link);
   }
 }
 

@@ -1,4 +1,5 @@
 .aurora:root {
+  --aurora-link: var(--aurora-accent);
   --r6: 6px;
   --r8: 8px;
   --r10: 10px;
@@ -45,8 +46,8 @@
   --semantic-color-border-primary: var(--aurora-line);
   --semantic-color-background-fill-selected: var(--aurora-hover);
   --semantic-color-focus-ring: var(--aurora-accent);
-  --semantic-color-text-link: var(--aurora-accent);
-  --semantic-color-icon-link: var(--aurora-accent);
+  --semantic-color-text-link: var(--aurora-link);
+  --semantic-color-icon-link: var(--aurora-link);
   --semantic-color-text-information: var(--aurora-info);
   --semantic-color-icon-information: var(--aurora-info);
   --semantic-color-text-positive: var(--aurora-success);
@@ -63,10 +64,63 @@
   --semantic-transition-feedback: var(--aurora-duration) ease-out;
   --semantic-transition-feedback-duration: var(--aurora-duration);
 }
+/* Keep text darker than the accent fill on translucent light surfaces. */
+.aurora.light:root {
+  --aurora-link: color-mix(in srgb, var(--aurora-accent) 79%, black);
+  --aurora-sea: #f8fbff;
+  --aurora-violet: #7365b5;
+  --aurora-base: #fffcf7;
+  --aurora-ink: #162334;
+  --aurora-text: #34475b;
+  --aurora-muted: #45586b;
+  --aurora-info: #085587;
+  --aurora-success: #075c43;
+  --aurora-warning: #774008;
+  --aurora-error: #9e233c;
+  --aurora-error-bg: #fff0f3f5;
+  --aurora-weak: #2545641c;
+  --aurora-line: #25456432;
+  --aurora-strong: #25456475;
+  --aurora-hover: color-mix(in srgb, var(--aurora-accent) 8%, transparent);
+  --aurora-pressed: #183e601f;
+  --aurora-selected: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--aurora-accent) 12%, transparent),
+    color-mix(in srgb, var(--aurora-violet) 9%, transparent)
+  );
+  --aurora-pane: rgb(255 255 255 / var(--aurora-depth));
+  --aurora-glass:
+    linear-gradient(130deg, #ffffff57, transparent 65%), var(--aurora-pane);
+  --aurora-overlay: linear-gradient(140deg, #fffffff7, #f6f9fff7);
+  --aurora-composer: linear-gradient(130deg, #fffffff7, #fbfdffeb);
+  --aurora-message: linear-gradient(120deg, #dcf5f2e6, #eceaffe6);
+  --aurora-card: linear-gradient(115deg, #ffffffc9, #f5f9ffc9);
+  --aurora-inset: #3052790d;
+  --aurora-rim:
+    inset 0 1px #fff, inset 0 0 0 1px #294b6917, 0 8px 26px #1e426316;
+  --aurora-shadow: 0 18px 56px #1c36542e;
+  --semantic-color-background-canvas: var(--aurora-base);
+  --semantic-color-background-surface: #fff;
+  --semantic-color-icon-secondary: var(--aurora-muted);
+}
+.aurora:root[data-aurora-pure] {
+  --aurora-base: #000;
+}
+.aurora.light:root[data-aurora-pure] {
+  --aurora-base: #fff;
+}
+.aurora.light [data-coding-session] {
+  background-color: #ffffff66;
+}
+.aurora.light [data-vcs-diff] {
+  background-color: #fbfcfe;
+  --semantic-color-background-fill-secondary-positive: #e1f6ea;
+  --semantic-color-background-fill-secondary-negative: #ffe9ed;
+}
 .aurora.eco:root {
   --aurora-rim: inset 0 0 0 1px var(--aurora-line);
-  --aurora-shadow: 0 6px 12px #01051b55;
-  --aurora-overlay: #121e39;
+  --aurora-shadow: 0 6px 12px light-dark(#1c365420, #01051b55);
+  --aurora-overlay: light-dark(#fff, #121e39);
 }
 .aurora body {
   isolation: isolate;

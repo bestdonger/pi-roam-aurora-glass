@@ -1,6 +1,9 @@
 // Paint once, then move the cached texture in CSS. Keep the texture bounded on Retina screens.
-export function mountSky(className: string, bands: readonly string[]) {
-  const canvas = document.createElement("canvas");
+export function mountSky(
+  className: string,
+  bands: readonly string[],
+  canvas = document.createElement("canvas"),
+) {
   canvas.className = className;
   canvas.setAttribute("aria-hidden", "true");
   const ctx = canvas.getContext("2d");

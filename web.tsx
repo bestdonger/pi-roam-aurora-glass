@@ -1,3 +1,4 @@
+import "./styles/scheme.module.css";
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import {
   AutoAwesomeIcon,
@@ -8,11 +9,12 @@ import {
   useMessages,
   type Command,
 } from "@earendil-works/pi-roam/v1/web";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { aurora } from "./plugin.ts";
 import { activate, paint, preview } from "./appearance.ts";
 import { en, zhCN } from "./i18n.ts";
-import { load, loadPreferences, type Options } from "./settings.ts";
+import { themeSnapshot, watchTheme } from "./scheme.ts";
+import { profileStore, type Options } from "./settings.ts";
 import { Panel } from "./settings-panel.tsx";
 
 const messages = aurora.messages({
@@ -36,39 +38,54 @@ function Hold() {
   const { t } = useMessages(messages);
   const me = useMe();
   const owner = me?.kind === "person" && me.owner;
-  const [value, set] = useState(() => load(key));
+  const theme = useSyncExternalStore(watchTheme, themeSnapshot);
+  const scheme = theme.endsWith("dark") ? "dark" : "light";
+  const [store] = useState(() =>
+    profileStore(key, (next, saved) => {
+      set(next);
+      report(saved);
+    }),
+  );
+  const [profiles, set] = useState(store.current);
+  const value = profiles[scheme];
+  const canvas = useRef<HTMLCanvasElement | null>(null);
   const [open, show] = useState(false);
   const [saved, report] = useState(true);
   const active = owner && value.on;
   function change(patch: Partial<Options>) {
-    const next = { ...value, ...patch };
-    set(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      report(true);
-    } catch {
-      report(false);
-    }
+    void store.change(scheme, patch);
   }
   useCommand(settings, owner ? () => show(true) : undefined);
-  useCommand(toggle, owner ? () => change({ on: !value.on }) : undefined);
+  useCommand(
+    toggle,
+    owner ? () => change({ on: !store.current[scheme].on }) : undefined,
+  );
   useLayoutEffect(() => {
     const sync = (e: StorageEvent) => {
-      if (e.key === key || e.key === null) set(load(key));
+      if (e.key === key + ".v2" || e.key === null) store.sync();
     };
     if (!owner) return;
-    set(loadPreferences(key));
+    void store.migrate();
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [owner]);
+  }, [owner, store]);
   useLayoutEffect(() => (active ? activate() : undefined), [active]);
+  useLayoutEffect(() => {
+    if (!active || value.sky === "Pure Dark") {
+      canvas.current = null;
+      return;
+    }
+    canvas.current ??= document.createElement("canvas");
+    return paint(value.sky, scheme, canvas.current);
+  }, [active, value.sky, scheme]);
   useLayoutEffect(
-    () => (active ? paint(value.sky) : undefined),
-    [active, value.sky],
+    () => (active ? preview(value, scheme) : undefined),
+    [active, value, scheme],
   );
-  useLayoutEffect(() => (active ? preview(value) : undefined), [active, value]);
   return owner && open ? (
     <Panel
+      scheme={scheme}
+      system={theme.startsWith("system-")}
       t={t}
       value={value}
       change={change}

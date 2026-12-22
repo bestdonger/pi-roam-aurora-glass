@@ -39,7 +39,7 @@
   --aurora-duration: 0ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .aurora:root[data-color-scheme] {
+  .aurora:root[data-aurora-scheme] {
     --aurora-duration: 0ms;
   }
   .sky {

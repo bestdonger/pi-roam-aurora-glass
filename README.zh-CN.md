@@ -1,14 +1,14 @@
 # Aurora Glass 极光玻璃主题
 
-Aurora Glass 是一款 Pi Roam 深色主题。极光在半透明面板后缓慢移动，调高面板深度能让文字更清晰。只想保留玻璃效果时，选 **纯暗（Pure Dark）** 即可。
+Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和流动极光。选择**纯色（Pure）**可隐藏极光，保留玻璃效果。
 
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
 [English](README.md) · [在线预览](https://bestdonger.github.io/pi-roam-aurora-glass/) · [版本下载](https://github.com/bestdonger/pi-roam-aurora-glass/releases)
 
-[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.1.0-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
+[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.2.0-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
 
-以下图片使用虚构的示例会话和主题的实际渲染代码。设置面板为插件原组件，对话区为交互预览。
+在线预览和下方图集展示深色模式，使用虚构的示例会话。
 
 ![极光在 Pi Roam 对话区和侧栏后方移动](assets/previews/aurora.gif)
 
@@ -18,9 +18,19 @@ Aurora Glass 是一款 Pi Roam 深色主题。极光在半透明面板后缓慢�
 
 **从 `local.aurora-glass` 迁移时，请先记下当前设置，再到「Plugins」停用旧插件。** 公开版的插件 ID 为 `bestdonger.aurora-glass`。同时启用两个版本可能导致样式和快捷键冲突。首次使用公开版时，如果还没有保存过设置，插件会从同一浏览器配置、同一 Pi Roam 站点导入旧版偏好，并保留原记录。
 
-**Git**
+如果已经通过其他来源安装了 `bestdonger.aurora-glass`，请先在「插件」中移除原安装源，保留已保存的数据。然后在运行 Pi Roam 的机器上执行以下命令。
 
-在运行 Pi Roam 的机器上执行以下命令，或将以 `git:` 开头的完整来源粘贴到「Plugins → Add plugin」。
+```sh
+pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.2.0
+```
+
+**配置迁移与回退**
+
+首次使用新版时，原有外观设置会导入深色模式，浅色模式使用独立的默认值。新版写入 `bestdonger.aurora-glass.appearance.v2`，保留原键 `bestdonger.aurora-glass.appearance`。
+
+插件分别校验两套外观。若新版配置完全损坏，启动时会保留原始数据，首次编辑时先备份再保存。若备份或保存失败，面板会提示更改仅在当前页面生效。同一站点的多个标签页按字段合并修改，同一字段以最后保存的值为准。
+
+要回退到仅支持深色的 v1.1.0，请移除当前安装源，再在运行 Pi Roam 的机器上执行以下命令。旧版读取升级前的设置，不会读取新版中的改动。
 
 ```sh
 pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
@@ -28,25 +38,29 @@ pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 
 ## 开始使用
 
+在 Pi Roam「偏好设置 → 外观 → 主题」选择**浅色、深色或跟随系统**。跟随系统时，系统切换明暗外观后，插件会立即切换到对应的配置，无需刷新。
+
 按 **⌘K** 或 **Ctrl+K** 打开命令菜单，搜索 `Aurora Glass`，选择「Aurora Glass 极光设置」。面板支持简体中文和英文，调整时实时预览并自动保存。按 **Esc** 关闭面板。
 
-按 **⌘⇧G** 或 **Ctrl+Shift+G** 在极光主题和 Pi Roam 原生外观之间切换。要修改原生配色，请先关闭极光。要移除插件，请打开「Plugins」。
+按 **⌘⇧G** 或 **Ctrl+Shift+G** 在极光主题和 Pi Roam 原生外观之间切换。开关插件会保留 Pi Roam 的主题选择。
 
 ![开启极光主题前后的 Pi Roam 界面](assets/screenshots/compare.webp)
 
 ## 调整外观
 
-| 设置 | 默认值 | 调节建议 |
-| --- | --- | --- |
-| 背景 | 极光 | 选择「纯暗」 时不加载背景画布。 |
-| 强调色 | `#96FFEC` | 可选五种预设色，也可输入 `#RRGGBB`。格式有误或颜色过暗时保留上次有效值。 |
-| 面板深度 | 28% | 调高后，侧栏和主面板的底色更深。 |
-| 磨砂强度 | 22px | 调低后，玻璃背后的细节更清晰。设为零可关闭磨砂。 |
-| 极光亮度 | 72% | 阅读时如果觉得光带太亮，可以调低亮度。 |
-| 极光动画 | 开启，标准速度 | 可单独暂停背景动画，保留界面交互动效。 |
-| 渲染模式 | 自动 | 自动模式为侧栏、输入框和浮层添加磨砂。高质量模式还会为导航栏添加磨砂。节能模式关闭磨砂、暂停极光并缩短过渡时间。 |
+设置面板只编辑当前生效的外观。浅色和深色分别保存下列参数，恢复默认值也只重置当前外观。
 
-切到其他标签页或开启系统的「减少动态效果」时，极光动画会暂停。恢复默认设置会同时启用主题。
+| 设置 | 调节建议 |
+| --- | --- |
+| 背景 | 六种预设都支持明暗外观。「纯色」使用浅色或深色底，不加载极光画布。 |
+| 强调色 | 浅色默认 `#007F73`，深色默认 `#96FFEC`。可选择预设色或输入 `#RRGGBB`。 |
+| 面板深度 | 调高可减少背景透出，让文字更清晰。 |
+| 磨砂强度 | 调低可看清玻璃后的细节，设为零可关闭磨砂。 |
+| 极光亮度 | 光带影响阅读时可调低亮度。 |
+
+两种外观共享动画和渲染设置。可以暂停极光或调整动画速度。渲染模式中的「自动」控制磨砂效果，「高质量」增加导航栏磨砂，「节能」关闭磨砂并暂停极光。切到其他标签页或开启系统的「减少动态效果」时，极光动画会暂停。
+
+切换明暗主题时，「标准」过渡为 250 毫秒，「轻柔」为 150 毫秒。选择「节能」、关闭交互动效或在系统中开启「减少动态效果」时，主题立即切换。
 
 <details>
 <summary>查看实时调节效果</summary>
@@ -62,8 +76,8 @@ pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 | ![Aurora](assets/screenshots/Aurora.webp) | ![Midnight](assets/screenshots/Midnight.webp) |
 | **Nebula** | **Glacier** |
 | ![Nebula](assets/screenshots/Nebula.webp) | ![Glacier](assets/screenshots/Glacier.webp) |
-| **Forest** | **纯暗（Pure Dark）** |
-| ![Forest](assets/screenshots/Forest.webp) | ![Pure Dark](assets/screenshots/Pure-Dark.webp) |
+| **Forest** | **纯色（Pure）** |
+| ![Forest](assets/screenshots/Forest.webp) | ![Pure](assets/screenshots/Pure-Dark.webp) |
 
 <details>
 <summary>查看强调色、设置面板、工具输出和窄窗口效果</summary>

@@ -1,6 +1,19 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { accents, readable, skies } from "./presets.ts";
-import { defaults, effects, modes, speeds, type Options } from "./settings.ts";
+import {
+  accents,
+  lightAccents,
+  lightSkies,
+  readable,
+  skies,
+} from "./presets.ts";
+import {
+  visualDefaults,
+  effects,
+  modes,
+  speeds,
+  type Options,
+  type Profiles,
+} from "./settings.ts";
 import { en, zhCN, type Translate } from "./i18n.ts";
 import css from "./styles/panel.module.css";
 
@@ -35,17 +48,19 @@ function Choice<T extends keyof typeof en>({
   );
 }
 function Hex({
+  scheme,
   t,
   color,
   apply,
 }: {
   t: Translate;
+  scheme: keyof Profiles;
   color: string;
   apply: (hex: string) => void;
 }) {
   const [draft, setDraft] = useState(color);
   useLayoutEffect(() => setDraft(color), [color]);
-  const valid = readable(draft);
+  const valid = readable(draft, scheme);
   return (
     <div>
       <input
@@ -59,7 +74,7 @@ function Hex({
         onChange={(e) => {
           const hex = e.target.value.toUpperCase();
           setDraft(hex);
-          if (readable(hex)) apply(hex);
+          if (readable(hex, scheme)) apply(hex);
         }}
         onBlur={() => setDraft(color)}
       />
@@ -67,13 +82,15 @@ function Hex({
         <small id="aurora-hint">
           {draft.length < 7 || !/^#[A-F\d]{6}$/.test(draft)
             ? t("format")
-            : t("dark")}
+            : t(scheme)}
         </small>
       )}
     </div>
   );
 }
 export function Panel({
+  scheme = "dark",
+  system = false,
   locale = "en",
   t = (key) => (locale === "zh-CN" ? zhCN : en)[key],
   value: v,
@@ -81,6 +98,8 @@ export function Panel({
   close,
   saved,
 }: {
+  scheme?: keyof Profiles;
+  system?: boolean;
   locale?: "en" | "zh-CN";
   t?: Translate;
   value: Options;
@@ -130,10 +149,14 @@ export function Panel({
     </label>
   );
   const low = v.mode === "节能";
-  const dark = v.sky === "Pure Dark";
+  const light = scheme === "light";
+  const palette = light ? lightAccents : accents;
+  const backgrounds = light ? lightSkies : skies;
+  const pure = v.sky === "Pure Dark";
   return (
     <dialog
       ref={ref}
+      data-aurora-scheme={scheme}
       className={css.panel}
       aria-labelledby="aurora-title"
       style={{ "--accent": v.accent } as React.CSSProperties}
@@ -147,7 +170,7 @@ export function Panel({
     >
       <header>
         <h2 id="aurora-title">Aurora Glass</h2>
-        <small>v1.1.0</small>
+
         <a
           href="https://github.com/bestdonger/pi-roam-aurora-glass"
           target="_blank"
@@ -161,11 +184,18 @@ export function Panel({
       </header>
       <main>
         {toggle("on", t("enabled"))}
+        <div className={css.row} aria-live="polite">
+          <span>{t("current")}</span>
+          <span>
+            {t(light ? "lightMode" : "darkMode")} ·{" "}
+            {t(system ? "system" : "fixed")}
+          </span>
+        </div>
         <fieldset disabled={!v.on}>
           <legend>{t("appearance")}</legend>
           <div className={css.presets}>
             {(Object.keys(skies) as Options["sky"][]).map((sky) => {
-              const [a, b, c, d, e] = skies[sky];
+              const [a, b, c, d, e] = backgrounds[sky];
               return (
                 <button
                   key={sky}
@@ -176,7 +206,9 @@ export function Panel({
                     style={{
                       background: c
                         ? `radial-gradient(ellipse at 20% 80%,${c},transparent 50%),radial-gradient(ellipse at 80% 35%,${e},transparent 50%),linear-gradient(155deg,${a} 20%,${d},${b} 80%)`
-                        : "#060b20",
+                        : light
+                          ? "#ffffff"
+                          : "#000000",
                     }}
                   />
                   {t(sky)}
@@ -189,7 +221,7 @@ export function Panel({
             <div className={css.swatches}>
               {(Object.keys(accents) as (keyof typeof accents)[]).map(
                 (title) => {
-                  const accent = accents[title];
+                  const accent = palette[title];
                   return (
                     <button
                       key={title}
@@ -206,6 +238,8 @@ export function Panel({
               )}
             </div>
             <Hex
+              key={scheme}
+              scheme={scheme}
               t={t}
               color={v.accent}
               apply={(accent) => change({ accent })}
@@ -215,13 +249,13 @@ export function Panel({
           <fieldset disabled={low}>
             {slider("blur", t("blur"), 0, 40, "px")}
           </fieldset>
-          <fieldset disabled={dark}>
+          <fieldset disabled={pure}>
             {slider("brightness", t("brightness"), 0, 100)}
           </fieldset>
         </fieldset>
         <fieldset disabled={!v.on}>
           <legend>{t("performance")}</legend>
-          <fieldset disabled={dark || low}>
+          <fieldset disabled={pure || low}>
             {toggle("motion", t("motion"))}
             <fieldset disabled={!v.motion}>
               <Choice
@@ -258,7 +292,9 @@ export function Panel({
         </fieldset>
       </main>
       <footer>
-        <button onClick={() => change(defaults)}>{t("reset")}</button>
+        <button onClick={() => change(visualDefaults(scheme))}>
+          {t("reset")}
+        </button>
         <small role="status">{saved ? t("saved") : t("unsaved")}</small>
         <button onClick={close}>{t("done")}</button>
       </footer>

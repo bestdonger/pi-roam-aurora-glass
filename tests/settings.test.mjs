@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { accents, readable, skies } from "../presets.ts";
-import { defaults, loadPreferences as load } from "../settings.ts";
+import {
+  defaults,
+  lightDefaults,
+  loadProfiles,
+  profileStore,
+} from "../settings.ts";
 const key = "bestdonger.aurora-glass.appearance";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 test("release manifests and archive contents agree", () => {
@@ -49,7 +54,22 @@ test("all presets are readable; malformed and dark colors are rejected", () => {
   ])
     assert.equal(readable(color), false);
 });
-test("saved data is validated per field", () => {
+const v2 = key + ".v2";
+function storage(t) {
+  const locks = Object.getOwnPropertyDescriptor(navigator, "locks");
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: undefined,
+  });
+  t.after(() => {
+    if (locks) Object.defineProperty(navigator, "locks", locks);
+    else delete navigator.locks;
+  });
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  });
   const data = new Map();
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
@@ -58,6 +78,12 @@ test("saved data is validated per field", () => {
       setItem: (k, v) => data.set(k, v),
     },
   });
+  return data;
+}
+
+test("saved data is validated per field", (t) => {
+  const data = storage(t);
+  const load = (key) => loadProfiles(key).dark;
   assert.equal(defaults.depth, 28);
   assert.deepEqual(load(key), defaults);
   data.set(key, "{invalid");
@@ -88,10 +114,187 @@ test("saved data is validated per field", () => {
     JSON.stringify({ depth: 28, mode: "高质量", motion: false }),
   );
   assert.deepEqual(load(key), { ...defaults, mode: "高质量", motion: false });
+  assert.equal(data.has(key), false);
+  assert.equal(data.has(v2), false);
   data.set(key, JSON.stringify({ depth: 80 }));
   assert.equal(load(key).depth, 80);
   localStorage.getItem = () => {
     throw Error("storage blocked");
   };
   assert.deepEqual(load(key), defaults);
+});
+
+test("v2 validates visuals independently and recovers each shared field from either side", (t) => {
+  const data = storage(t);
+  data.set(key, JSON.stringify({ depth: 88 }));
+  const light = {
+    depth: 39,
+    sky: "Nebula",
+    motion: false,
+    speed: "快速",
+    on: 0,
+    effects: "?",
+    mode: "节能",
+  };
+  for (const dark of [null, [], "bad", { depth: 99 }]) {
+    const raw = JSON.stringify({ dark, light });
+    data.set(v2, raw);
+    const common = { motion: false, speed: "快速", mode: "节能" };
+    assert.deepEqual(loadProfiles(key, true), {
+      dark: { ...defaults, ...common },
+      light: { ...lightDefaults, depth: 39, sky: "Nebula", ...common },
+    });
+    assert.equal(data.get(v2), raw);
+  }
+  data.set(
+    v2,
+    JSON.stringify({
+      dark: {
+        depth: 57,
+        sky: "constructor",
+        on: false,
+        motion: "false",
+        speed: "bad",
+        effects: "关闭",
+        mode: null,
+      },
+      light,
+    }),
+  );
+  const common = {
+    on: false,
+    motion: false,
+    speed: "快速",
+    effects: "关闭",
+    mode: "节能",
+  };
+  assert.deepEqual(loadProfiles(key), {
+    dark: { ...defaults, depth: 57, ...common },
+    light: { ...lightDefaults, depth: 39, sky: "Nebula", ...common },
+  });
+});
+
+test("migration writes only absent v2 and never repairs corruption on load", (t) => {
+  const data = storage(t);
+  const old = "local.aurora-glass.appearance";
+  data.set(old, JSON.stringify({ depth: 64 }));
+  const migrated = loadProfiles(key, true);
+  assert.equal(migrated.dark.depth, 64);
+  assert.equal(data.has(key), false);
+  assert.deepEqual(JSON.parse(data.get(v2)), migrated);
+  for (const raw of [
+    "",
+    "{",
+    "null",
+    "[]",
+    "{}",
+    '{"dark":{"on":0},"light":{"depth":999}}',
+  ]) {
+    data.set(v2, raw);
+    assert.deepEqual(loadProfiles(key, true), {
+      dark: defaults,
+      light: lightDefaults,
+    });
+    assert.equal(data.get(v2), raw);
+    assert.equal(data.size, 2);
+  }
+});
+
+test("backup must succeed before replacement and failed edits survive sync and retry", async (t) => {
+  const data = storage(t);
+  const raw = " {broken ";
+  data.set(v2, raw);
+  const writes = [];
+  let saved;
+  const store = profileStore(key, (_, ok) => (saved = ok));
+  const backup = v2 + ".backup";
+  let blocked = backup;
+  localStorage.setItem = (k, v) => {
+    writes.push(k);
+    if (k === blocked) throw Error("quota");
+    data.set(k, v);
+  };
+  await store.migrate();
+  assert.deepEqual(writes, []);
+  await store.change("light", { depth: 71, motion: false });
+  assert.equal(saved, false);
+  assert.deepEqual(writes, [backup]);
+  assert.equal(data.get(v2), raw);
+  store.sync();
+  assert.equal(store.current.light.depth, 71);
+  blocked = v2;
+  await store.change("dark", { blur: 9 });
+  assert.equal(saved, false);
+  assert.equal(data.get(backup), raw);
+  assert.equal(data.get(v2), raw);
+  blocked = null;
+  await store.change("light", { brightness: 60 });
+  assert.equal(saved, true);
+  assert.equal(data.get(backup), raw);
+  assert.deepEqual(loadProfiles(key), {
+    dark: { ...defaults, blur: 9, motion: false },
+    light: { ...lightDefaults, depth: 71, motion: false, brightness: 60 },
+  });
+});
+
+test("blocked reads never trigger writes or reset edits", async (t) => {
+  storage(t);
+  let writes = 0;
+  localStorage.getItem = () => {
+    throw Error("blocked");
+  };
+  localStorage.setItem = () => writes++;
+  let saved;
+  const store = profileStore(key, (_, ok) => (saved = ok));
+  await store.migrate();
+  await store.change("light", { depth: 80 });
+  store.sync();
+  await store.change("dark", { on: false });
+  assert.equal(store.current.light.depth, 80);
+  assert.equal(store.current.light.on, false);
+  assert.equal(saved, false);
+  assert.equal(writes, 0);
+});
+
+test("tabs merge only edited fields inside the lock, including rapid changes", async (t) => {
+  const data = storage(t);
+  const queue = [];
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: {
+      request: (name, fn) =>
+        new Promise((resolve) =>
+          queue.push(() => {
+            assert.equal(name, v2);
+            resolve(fn());
+          }),
+        ),
+    },
+  });
+  const a = profileStore(key, () => {}),
+    b = profileStore(key, () => {});
+  const first = a.change("dark", { depth: 41, blur: 4, motion: false });
+  const second = b.change("light", { depth: 62, on: false });
+  b.change("dark", { depth: 55 });
+  b.change("dark", { depth: 70 });
+  assert.equal(data.size, 0);
+  assert.equal(b.current.dark.depth, 70);
+  queue.shift()();
+  b.sync();
+  assert.equal(b.current.dark.depth, 70);
+  assert.equal(b.current.dark.blur, 4);
+  queue.shift()();
+  await Promise.all([first, second]);
+  assert.equal(queue.length, 0);
+  a.sync();
+  assert.deepEqual(a.current, {
+    dark: { ...defaults, depth: 70, blur: 4, motion: false, on: false },
+    light: { ...lightDefaults, motion: false, on: false },
+  });
+  assert.deepEqual(a.current, b.current);
+  Object.defineProperty(navigator, "locks", { value: undefined });
+  await a.change("light", { sky: "Forest" });
+  await b.change("dark", { mode: "节能" });
+  assert.equal(loadProfiles(key).light.sky, "Forest");
+  assert.equal(loadProfiles(key).light.mode, "节能");
 });

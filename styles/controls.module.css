@@ -101,7 +101,7 @@
   :is([role="menu"], [data-command-menu], [data-me], [role="tooltip"])
   kbd:not(:has(kbd)) {
   border-radius: var(--r6);
-  background: #c5eaff0d;
+  background: light-dark(#294b690b, #c5eaff0d);
   box-shadow: inset 0 0 0 1px var(--aurora-line);
 }
 
@@ -152,11 +152,15 @@
 
 /* Native account settings and grouped preferences. */
 .aurora [data-me="modal"] > div:has(> nav) {
-  background: linear-gradient(150deg, #94dfff12, #090e2738);
+  background: linear-gradient(
+    150deg,
+    light-dark(#c2ece94d, #94dfff12),
+    light-dark(#dadff64a, #090e2738)
+  );
   border-inline-end-color: var(--aurora-line);
 }
 .aurora [data-preference-group] > :not(h3) {
-  background: #a7ddff09;
+  background: light-dark(#ffffffc2, #a7ddff09);
   border-radius: var(--r10);
   box-shadow: inset 0 0 0 1px var(--aurora-weak);
 }
@@ -259,7 +263,11 @@
   &[data-semantic="positive"] {
     --notice-tone: var(--aurora-success);
   }
-  background-color: color-mix(in srgb, var(--notice-tone) 12%, #0a142bd9);
+  background-color: color-mix(
+    in srgb,
+    var(--notice-tone) 12%,
+    light-dark(#fffffffa, #0a142bd9)
+  );
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--notice-tone) 32%, transparent);
   border-radius: var(--r14);
@@ -286,7 +294,11 @@
       [data-markdown-documents-done]
     )
   ) {
-  background: linear-gradient(115deg, #95dbff0d, #ae97ff0d);
+  background: linear-gradient(
+    115deg,
+    light-dark(#1f71900a, #95dbff0d),
+    light-dark(#6656ab0a, #ae97ff0d)
+  );
   border-color: var(--aurora-weak);
 }
 .aurora [data-vcs-file] {
@@ -298,7 +310,7 @@
   border-start-end-radius: inherit;
 }
 .aurora :is([data-vcs-comment-form], [data-markdown-documents-comment-form]) {
-  background: #0c1a34df;
+  background: light-dark(#fffffff2, #0c1a34df);
   border-radius: var(--r10);
 }
 .aurora

@@ -1,0 +1,39 @@
+/* Pi has already changed its scheme when the old snapshot is captured.
+   Keep the body on the painted palette. Leave the root to Pi and the OS. */
+:root[data-aurora-scheme="light"] body {
+  --semantic-color-background-fill-secondary: var(
+    --primitive-color-graphite-60
+  );
+  color-scheme: light;
+}
+:root[data-aurora-scheme="dark"] body {
+  --semantic-color-background-fill-secondary: var(
+    --primitive-color-graphite-800
+  );
+  color-scheme: dark;
+}
+:root[data-aurora-transition][data-aurora-scheme] {
+  --aurora-duration: 0ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-aurora-transition]::view-transition-group(root),
+  :root[data-aurora-transition]::view-transition-old(root),
+  :root[data-aurora-transition]::view-transition-new(root) {
+    animation-duration: var(--aurora-theme-duration);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+/* Open terminals cache these tokens synchronously in Pi's own theme observer,
+   before the view transition callback. Resolve them from Pi's choice directly. */
+:root[data-aurora-scheme] [data-terminal-screen] {
+  color-scheme: light dark;
+  --semantic-color-text-primary: light-dark(#162334, #f5f9ff);
+  --semantic-color-background-canvas: light-dark(#fffcf7, #0b1229);
+}
+:root[data-aurora-scheme][data-color-scheme="dark"] [data-terminal-screen] {
+  color-scheme: dark;
+}
+:root[data-aurora-scheme][data-color-scheme="light"] [data-terminal-screen] {
+  color-scheme: light;
+}

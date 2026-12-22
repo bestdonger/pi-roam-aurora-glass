@@ -1,4 +1,4 @@
-import { accents, readable, skies } from "./presets.ts";
+import { accents, lightAccents, readable, skies } from "./presets.ts";
 
 export const speeds = { 慢速: 42, 标准: 21, 快速: 12 };
 export const effects = { 关闭: 0, 轻柔: 120, 标准: 180 };
@@ -27,60 +27,192 @@ export const defaults: Options = {
   effects: "标准",
   mode: "自动",
 };
-export function load(key: string): Options {
-  return readPreferences(key, false);
-}
+export const lightDefaults: Options = {
+  ...defaults,
+  depth: 62,
+  brightness: 42,
+  accent: lightAccents.极光青,
+};
+export type Profiles = { light: Options; dark: Options };
 
-// Only the owner's mounted session may copy preferences to the new key.
-export function loadPreferences(key: string): Options {
-  return readPreferences(key, true);
-}
-
-function readPreferences(key: string, migrate: boolean): Options {
+function parse(raw: string | null) {
   try {
-    const raw = localStorage.getItem(key);
-    const fallback =
-      raw === null && key === "bestdonger.aurora-glass.appearance";
-    const v = JSON.parse(
-      (fallback
-        ? localStorage.getItem("local.aurora-glass.appearance")
-        : raw) ?? "null",
-    );
-    if (!v || typeof v !== "object") return defaults;
-    const range = (
-      name: "depth" | "blur" | "brightness",
-      min: number,
-      max: number,
-    ) =>
-      Number.isInteger(v[name]) && v[name] >= min && v[name] <= max
-        ? v[name]
-        : defaults[name];
-    const value: Options = {
-      on: v.on !== false,
-      motion: v.motion !== false,
-      depth: range("depth", 20, 90),
-      blur: range("blur", 0, 40),
-      brightness: range("brightness", 0, 100),
-      accent:
-        typeof v.accent === "string" && readable(v.accent)
-          ? v.accent.toUpperCase()
-          : defaults.accent,
-      sky: Object.keys(skies).includes(v.sky) ? v.sky : defaults.sky,
-      speed: Object.keys(speeds).includes(v.speed) ? v.speed : defaults.speed,
-      effects: Object.keys(effects).includes(v.effects)
-        ? v.effects
-        : defaults.effects,
-      mode: modes.includes(v.mode) ? v.mode : defaults.mode,
+    return JSON.parse(raw ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function validate(
+  v: Partial<Options> | undefined,
+  scheme: keyof Profiles,
+): Partial<Options> {
+  const valid: Partial<Options> = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return valid;
+  const range = (
+    name: "depth" | "blur" | "brightness",
+    min: number,
+    max: number,
+  ) => {
+    const n = v[name];
+    if (typeof n === "number" && Number.isInteger(n) && n >= min && n <= max)
+      valid[name] = n;
+  };
+  range("depth", 20, 90);
+  range("blur", 0, 40);
+  range("brightness", 0, 100);
+  if (typeof v.on === "boolean") valid.on = v.on;
+  if (typeof v.motion === "boolean") valid.motion = v.motion;
+  if (typeof v.accent === "string" && readable(v.accent, scheme))
+    valid.accent = v.accent.toUpperCase();
+  if (v.sky && Object.keys(skies).includes(v.sky)) valid.sky = v.sky;
+  if (v.speed && Object.keys(speeds).includes(v.speed)) valid.speed = v.speed;
+  if (v.effects && Object.keys(effects).includes(v.effects))
+    valid.effects = v.effects;
+  if (v.mode && modes.includes(v.mode)) valid.mode = v.mode;
+  return valid;
+}
+
+function legacy(key: string): Options {
+  let raw = localStorage.getItem(key);
+  if (raw === null && key === "bestdonger.aurora-glass.appearance")
+    raw = localStorage.getItem("local.aurora-glass.appearance");
+  return { ...defaults, ...validate(parse(raw), "dark") };
+}
+
+function shared({ on, motion, speed, effects, mode }: Options) {
+  return { on, motion, speed, effects, mode };
+}
+
+export function visualDefaults(scheme: keyof Profiles) {
+  const { depth, blur, brightness, accent, sky } =
+    scheme === "light" ? lightDefaults : defaults;
+  return { depth, blur, brightness, accent, sky };
+}
+
+export function updateProfiles(
+  profiles: Profiles,
+  scheme: keyof Profiles,
+  patch: Partial<Options>,
+): Profiles {
+  const next = { ...profiles[scheme], ...patch };
+  const other = scheme === "dark" ? "light" : "dark";
+  return {
+    ...profiles,
+    [scheme]: next,
+    [other]: { ...profiles[other], ...shared(next) },
+  };
+}
+
+function readProfiles(key: string) {
+  const raw = localStorage.getItem(key + ".v2");
+  const stored = parse(raw);
+  const dark = raw === null ? legacy(key) : validate(stored?.dark, "dark");
+  const light = validate(stored?.light, "light");
+  const common = shared({ ...defaults, ...light, ...dark });
+  return {
+    raw,
+    corrupt:
+      raw !== null && !Object.keys(dark).length && !Object.keys(light).length,
+    profiles: {
+      dark: { ...defaults, ...dark, ...common },
+      light: { ...lightDefaults, ...light, ...common },
+    },
+  };
+}
+
+export function loadProfiles(key: string, migrate = false): Profiles {
+  let profiles = { dark: defaults, light: lightDefaults };
+  try {
+    const result = readProfiles(key);
+    profiles = result.profiles;
+    if (migrate && result.raw === null)
+      localStorage.setItem(key + ".v2", JSON.stringify(profiles));
+  } catch {
+    // Keep the loaded profiles even if migration fails.
+  }
+  return profiles;
+}
+
+export function profileStore(
+  key: string,
+  publish: (profiles: Profiles, saved: boolean) => void,
+) {
+  const storageKey = key + ".v2";
+  let current = loadProfiles(key);
+  let pending: Record<keyof Profiles, Partial<Options>> = {
+    dark: {},
+    light: {},
+  };
+  let saved = true;
+  let waiting = false;
+
+  function merge(base: Profiles): Profiles {
+    return {
+      dark: { ...base.dark, ...pending.dark },
+      light: { ...base.light, ...pending.light },
     };
-    if (fallback && migrate) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch {
-        // Keep using the previous preferences when storage is read-only.
+  }
+
+  function sync() {
+    try {
+      current = merge(readProfiles(key).profiles);
+      publish(current, saved);
+    } catch {
+      // A storage event must never discard unsaved edits.
+    }
+  }
+
+  function flush() {
+    waiting = false;
+    const { raw, corrupt, profiles } = readProfiles(key);
+    current = merge(profiles);
+    if (corrupt && raw !== null)
+      localStorage.setItem(storageKey + ".backup", raw);
+    localStorage.setItem(storageKey, JSON.stringify(current));
+    pending = { dark: {}, light: {} };
+    saved = true;
+    publish(current, saved);
+  }
+
+  async function serialize(action: () => void) {
+    try {
+      const locks = globalThis.navigator?.locks;
+      if (locks) await locks.request(storageKey, action);
+      else action();
+    } catch {
+      if (action === flush) {
+        waiting = false;
+        saved = false;
+        publish(current, saved);
       }
     }
-    return value;
-  } catch {
-    return defaults;
   }
+
+  function change(scheme: keyof Profiles, patch: Partial<Options>) {
+    current = updateProfiles(current, scheme, patch);
+    Object.assign(pending[scheme], patch);
+    const other = scheme === "dark" ? "light" : "dark";
+    for (const name of Object.keys(shared(defaults))) {
+      if (Object.hasOwn(patch, name))
+        Object.assign(pending[other], { [name]: patch[name as keyof Options] });
+    }
+    publish(current, saved);
+    if (waiting) return;
+    waiting = true;
+    return serialize(flush);
+  }
+
+  return {
+    get current() {
+      return current;
+    },
+    change,
+    sync,
+    migrate: () =>
+      serialize(() => {
+        current = merge(loadProfiles(key, true));
+        publish(current, saved);
+      }),
+  };
 }

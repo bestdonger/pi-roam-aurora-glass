@@ -14,7 +14,7 @@
 .aurora div:has(> [data-pane-chips]) {
   background: var(--aurora-glass);
   backdrop-filter: var(--aurora-frost);
-  box-shadow: inset -1px 0 #d0eaff26;
+  box-shadow: inset -1px 0 light-dark(#294b691c, #d0eaff26);
 }
 .aurora [data-pane-header] > :first-child {
   background: transparent;
@@ -37,13 +37,13 @@
 }
 /* Keep the native fade masks and let the sky show through the edges. */
 .aurora [data-transcript-scroller] + div[aria-hidden="true"] {
-  background-color: #0b122966;
+  background-color: light-dark(#ffffff66, #0b122966);
 }
 .aurora
   [data-coding-session]
   [data-main-foot]
   > div:first-child:not([data-composer])::before {
-  background-color: #0b1229a6;
+  background-color: light-dark(#ffffffa6, #0b1229a6);
 }
 
 .aurora
