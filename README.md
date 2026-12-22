@@ -26,14 +26,6 @@ Run this command on the machine running Pi Roam, or paste the `git:` source into
 pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 ```
 
-**npm (publication pending)**
-
-Once version 1.1.0 is published, you can use this command instead of the Git install.
-
-```sh
-pi-roam plugin install npm:pi-roam-aurora-glass@1.1.0
-```
-
 ## Try it
 
 Open the command palette with **⌘K** or **Ctrl+K**, search for `Aurora Glass`, and choose **Aurora Glass settings**. The panel supports English and Simplified Chinese. Changes appear immediately and save automatically. Press **Esc** to close the panel.

@@ -26,14 +26,6 @@ Aurora Glass 是一款 Pi Roam 深色主题。极光在半透明面板后缓慢�
 pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 ```
 
-**npm（待发布）**
-
-1.1.0 发布到 npm 后，也可以用以下命令安装。两种方式任选其一。
-
-```sh
-pi-roam plugin install npm:pi-roam-aurora-glass@1.1.0
-```
-
 ## 开始使用
 
 按 **⌘K** 或 **Ctrl+K** 打开命令菜单，搜索 `Aurora Glass`，选择「Aurora Glass 极光设置」。面板支持简体中文和英文，调整时实时预览并自动保存。按 **Esc** 关闭面板。

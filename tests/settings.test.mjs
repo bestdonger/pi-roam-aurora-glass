@@ -6,9 +6,10 @@ import { accents, readable, skies } from "../presets.ts";
 import { defaults, loadPreferences as load } from "../settings.ts";
 const key = "bestdonger.aurora-glass.appearance";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
-test("release manifests and npm contents agree", () => {
+test("release manifests and archive contents agree", () => {
   const pkg = json("package.json"),
     plugin = json("plugin.json");
+  assert.equal(pkg.private, true);
   assert.equal(plugin.version, pkg.version);
   assert.equal(plugin.name, "bestdonger.aurora-glass");
   assert.ok(

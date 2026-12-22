@@ -2,7 +2,7 @@
 
 ## [1.1.0]
 
-Install Aurora Glass from Git. Publication of `pi-roam-aurora-glass` on npm is pending. The public plugin ID is `bestdonger.aurora-glass`.
+Install Aurora Glass from the GitHub release tag. The public plugin ID is `bestdonger.aurora-glass`.
 
 ### Added
 

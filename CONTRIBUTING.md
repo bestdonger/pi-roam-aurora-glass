@@ -44,4 +44,4 @@ pi-roam stop --dir "$stage/instance"
 
 ## Release checklist
 
-Update both manifests, the panel version, install examples, preview and changelog. Run the checks above and review `npm pack --dry-run`. Verify installation of the Git tag before publishing a Release. For npm, publish the first version with an authenticated maintainer account. Configure npm trusted publishing for this repository's `publish.yml` workflow and set the GitHub repository variable `NPM_TRUSTED_PUBLISHING` to `true` for subsequent releases. The workflow needs a matching `v` tag and uses OIDC without a stored npm token.
+Update both manifests, the panel version, install examples, preview and changelog. Run the checks above and review `npm pack --dry-run`. Verify installation of the Git tag before publishing a Release.

@@ -16,7 +16,7 @@ title: ''
 
 ## Environment / 环境
 
-- Aurora Glass version and source (npm, Git, local) / 版本和安装来源
+- Aurora Glass version and source (GitHub tag, local) / 版本和安装来源
 - Pi Roam version or preview site / Pi Roam 版本或预览网站
 - Browser, OS, window size and zoom / 浏览器、系统、窗口大小和缩放比例
 - Background, rendering mode and other relevant settings / 背景、渲染模式和相关设置
