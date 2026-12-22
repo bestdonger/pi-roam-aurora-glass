@@ -11,3 +11,4 @@ await build({
 });
 await copyFile("site/index.html", "dist/index.html");
 await copyFile("assets/logo.svg", "dist/logo.svg");
+await copyFile("assets/social.png", "dist/social.png");
