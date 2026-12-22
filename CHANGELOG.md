@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0]
+
+- Give each Light preset its own palette and composition. The five animated skies have distinct motion and softer glass. Pure stays white. Dark is unchanged.
+- Preview Light backgrounds in larger tiles. Let the accent follow the background or pick a color to keep across presets.
+- Keep existing custom accents. The previous Light default `#007F73` follows the background on upgrade. Select it again to pin it.
+- Improve transcript contrast and skip backdrop blur on the Light chat field in WebKit to mitigate an intermittent line.
+
 ## [1.2.0]
 
 - Follow Pi Roam’s Light, Dark or System theme across all six backgrounds. Pure uses white or black without an aurora.
@@ -25,5 +32,6 @@ Install Aurora Glass from the GitHub release tag. The public plugin ID is `bestd
 
 Note your preferences and disable `local.aurora-glass` before [installing the public version](README.md#install). If the public plugin has no saved preferences, it copies the old settings from the same browser profile and origin without deleting them. Running both copies can cause conflicting styles and shortcuts.
 
+[1.3.0]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.3.0
 [1.2.0]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.2.0
 [1.1.0]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.1.0

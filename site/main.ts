@@ -4,7 +4,7 @@ import { accents, skies } from "../presets.ts";
 import { defaults, type Options } from "../settings.ts";
 
 const command =
-  "pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.2.0";
+  "pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.3.0";
 const params = new URLSearchParams(location.search);
 const demo = params.get("demo") === "1";
 if (demo) document.body.classList.add("demo");

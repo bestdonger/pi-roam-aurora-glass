@@ -1,7 +1,7 @@
 {
   "name": "pi-roam-aurora-glass",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A customizable aurora and liquid glass theme for Pi Roam, featuring animated backgrounds, translucent surfaces, and real-time appearance controls.",
   "author": "bestdonger",
   "license": "MIT",

@@ -6,7 +6,7 @@ Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和�
 
 [English](README.md) · [在线预览](https://bestdonger.github.io/pi-roam-aurora-glass/) · [版本下载](https://github.com/bestdonger/pi-roam-aurora-glass/releases)
 
-[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.2.0-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
+[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.3.0-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
 
 在线预览和下方图集展示深色模式，使用虚构的示例会话。
 
@@ -21,7 +21,7 @@ Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和�
 如果已经通过其他来源安装了 `bestdonger.aurora-glass`，请先在「插件」中移除原安装源，保留已保存的数据。然后在运行 Pi Roam 的机器上执行以下命令。
 
 ```sh
-pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.2.0
+pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.3.0
 ```
 
 **配置迁移与回退**
