@@ -89,12 +89,12 @@
     color-mix(in srgb, var(--aurora-violet) 9%, transparent)
   );
   --aurora-pane: rgb(255 255 255 / var(--aurora-depth));
-  --aurora-wash: color-mix(in srgb, var(--aurora-left) 28%, transparent);
+  --aurora-wash: color-mix(in srgb, var(--aurora-left) 16%, transparent);
   --aurora-glass:
     linear-gradient(140deg, var(--aurora-wash), transparent 85%),
     linear-gradient(
       20deg,
-      color-mix(in srgb, var(--aurora-right) 17%, transparent),
+      color-mix(in srgb, var(--aurora-right) 10%, transparent),
       transparent 54%
     ),
     var(--aurora-pane);
@@ -131,7 +131,10 @@
   --aurora-base: #fff;
 }
 .aurora.light body {
-  background: var(--aurora-backdrop);
+  background: linear-gradient(#ffffff52, #ffffff52), var(--aurora-backdrop);
+}
+.aurora.light[data-aurora-pure] body {
+  background: #fff;
 }
 .aurora.light [data-coding-session] {
   background-color: #ffffff80;

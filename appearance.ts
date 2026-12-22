@@ -51,7 +51,8 @@ export function preview(v: Options, scheme: Scheme = "dark") {
   const [left, right] = palette(scheme)[v.sky];
   const low = v.mode === "节能";
   const blur = low ? 0 : v.blur;
-  const filter = (n: number) => (n ? `blur(${n}px) saturate(145%)` : "none");
+  const filter = (n: number) =>
+    n ? `blur(${n}px) saturate(${scheme === "light" ? 110 : 145}%)` : "none";
   const duration = low ? Math.min(80, effects[v.effects]) : effects[v.effects];
   const vars = {
     ...(scheme === "light"
