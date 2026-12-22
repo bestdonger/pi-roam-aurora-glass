@@ -1,4 +1,4 @@
-import { accents, lightAccents, readable, skies } from "./presets.ts";
+import { accents, skyAccents, readable, skies } from "./presets.ts";
 
 export const speeds = { 慢速: 42, 标准: 21, 快速: 12 };
 export const effects = { 关闭: 0, 轻柔: 120, 标准: 180 };
@@ -10,6 +10,7 @@ export type Options = {
   blur: number;
   brightness: number;
   accent: string;
+  autoAccent?: boolean;
   sky: keyof typeof skies;
   speed: keyof typeof speeds;
   effects: keyof typeof effects;
@@ -31,7 +32,8 @@ export const lightDefaults: Options = {
   ...defaults,
   depth: 62,
   brightness: 42,
-  accent: lightAccents.极光青,
+  accent: skyAccents.Aurora,
+  autoAccent: true,
 };
 export type Profiles = { light: Options; dark: Options };
 
@@ -65,6 +67,11 @@ function validate(
   if (typeof v.motion === "boolean") valid.motion = v.motion;
   if (typeof v.accent === "string" && readable(v.accent, scheme))
     valid.accent = v.accent.toUpperCase();
+  if (scheme === "light") {
+    if (typeof v.autoAccent === "boolean" && (v.autoAccent || valid.accent))
+      valid.autoAccent = v.autoAccent;
+    else if (valid.accent) valid.autoAccent = valid.accent === "#007F73";
+  }
   if (v.sky && Object.keys(skies).includes(v.sky)) valid.sky = v.sky;
   if (v.speed && Object.keys(speeds).includes(v.speed)) valid.speed = v.speed;
   if (v.effects && Object.keys(effects).includes(v.effects))
@@ -87,7 +94,13 @@ function shared({ on, motion, speed, effects, mode }: Options) {
 export function visualDefaults(scheme: keyof Profiles) {
   const { depth, blur, brightness, accent, sky } =
     scheme === "light" ? lightDefaults : defaults;
-  return { depth, blur, brightness, accent, sky };
+  const visual = { depth, blur, brightness, accent, sky };
+  return scheme === "light" ? { ...visual, autoAccent: true } : visual;
+}
+
+function resolveLight(light: Options) {
+  if (light.autoAccent) light.accent = skyAccents[light.sky];
+  return light;
 }
 
 export function updateProfiles(
@@ -96,6 +109,10 @@ export function updateProfiles(
   patch: Partial<Options>,
 ): Profiles {
   const next = { ...profiles[scheme], ...patch };
+  if (scheme === "light") {
+    if (patch.accent !== undefined) next.autoAccent = patch.autoAccent ?? false;
+    resolveLight(next);
+  }
   const other = scheme === "dark" ? "light" : "dark";
   return {
     ...profiles,
@@ -116,7 +133,7 @@ function readProfiles(key: string) {
       raw !== null && !Object.keys(dark).length && !Object.keys(light).length,
     profiles: {
       dark: { ...defaults, ...dark, ...common },
-      light: { ...lightDefaults, ...light, ...common },
+      light: resolveLight({ ...lightDefaults, ...light, ...common }),
     },
   };
 }
@@ -150,7 +167,7 @@ export function profileStore(
   function merge(base: Profiles): Profiles {
     return {
       dark: { ...base.dark, ...pending.dark },
-      light: { ...base.light, ...pending.light },
+      light: resolveLight({ ...base.light, ...pending.light }),
     };
   }
 
@@ -192,6 +209,13 @@ export function profileStore(
   function change(scheme: keyof Profiles, patch: Partial<Options>) {
     current = updateProfiles(current, scheme, patch);
     Object.assign(pending[scheme], patch);
+    if (scheme === "light") {
+      if (patch.accent !== undefined)
+        pending.light.autoAccent = current.light.autoAccent;
+      // Switching off pins the visible color even if another tab changes the sky.
+      if (patch.autoAccent === false)
+        pending.light.accent = current.light.accent;
+    }
     const other = scheme === "dark" ? "light" : "dark";
     for (const name of Object.keys(shared(defaults))) {
       if (Object.hasOwn(patch, name))

@@ -68,10 +68,10 @@
 .aurora.light:root {
   --aurora-link: color-mix(in srgb, var(--aurora-accent) 79%, black);
   --aurora-sea: #f8fbff;
-  --aurora-violet: #7365b5;
+  --aurora-violet: var(--aurora-tint);
   --aurora-base: #fffcf7;
   --aurora-ink: #162334;
-  --aurora-text: #34475b;
+  --aurora-text: #27384b;
   --aurora-muted: #45586b;
   --aurora-info: #085587;
   --aurora-success: #075c43;
@@ -79,7 +79,7 @@
   --aurora-error: #9e233c;
   --aurora-error-bg: #fff0f3f5;
   --aurora-weak: #2545641c;
-  --aurora-line: #25456432;
+  --aurora-line: color-mix(in srgb, var(--aurora-tint) 21%, transparent);
   --aurora-strong: #25456475;
   --aurora-hover: color-mix(in srgb, var(--aurora-accent) 8%, transparent);
   --aurora-pressed: #183e601f;
@@ -89,16 +89,37 @@
     color-mix(in srgb, var(--aurora-violet) 9%, transparent)
   );
   --aurora-pane: rgb(255 255 255 / var(--aurora-depth));
+  --aurora-wash: color-mix(in srgb, var(--aurora-left) 28%, transparent);
   --aurora-glass:
-    linear-gradient(130deg, #ffffff57, transparent 65%), var(--aurora-pane);
-  --aurora-overlay: linear-gradient(140deg, #fffffff7, #f6f9fff7);
-  --aurora-composer: linear-gradient(130deg, #fffffff7, #fbfdffeb);
-  --aurora-message: linear-gradient(120deg, #dcf5f2e6, #eceaffe6);
-  --aurora-card: linear-gradient(115deg, #ffffffc9, #f5f9ffc9);
+    linear-gradient(140deg, var(--aurora-wash), transparent 85%),
+    linear-gradient(
+      20deg,
+      color-mix(in srgb, var(--aurora-right) 17%, transparent),
+      transparent 54%
+    ),
+    var(--aurora-pane);
+  --aurora-overlay: linear-gradient(
+    140deg,
+    #fffffff7,
+    color-mix(in srgb, var(--aurora-left) 7%, #fffffff7)
+  );
+  --aurora-composer: linear-gradient(
+    130deg,
+    #fffffff7,
+    color-mix(in srgb, var(--aurora-left) 16%, #ffffffec)
+  );
+  --aurora-message: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--aurora-left) 24%, white),
+    color-mix(in srgb, var(--aurora-right) 25%, white)
+  );
+  --aurora-card: linear-gradient(115deg, #ffffffc9, #f9fafbc9);
   --aurora-inset: #3052790d;
   --aurora-rim:
-    inset 0 1px #fff, inset 0 0 0 1px #294b6917, 0 8px 26px #1e426316;
-  --aurora-shadow: 0 18px 56px #1c36542e;
+    inset 0 1px #fff, inset 0 0 0 1px var(--aurora-line),
+    0 8px 26px color-mix(in srgb, var(--aurora-tint) 10%, transparent);
+  --aurora-shadow: 0 18px 56px
+    color-mix(in srgb, var(--aurora-tint) 17%, transparent);
   --semantic-color-background-canvas: var(--aurora-base);
   --semantic-color-background-surface: #fff;
   --semantic-color-icon-secondary: var(--aurora-muted);
@@ -109,8 +130,11 @@
 .aurora.light:root[data-aurora-pure] {
   --aurora-base: #fff;
 }
+.aurora.light body {
+  background: var(--aurora-backdrop);
+}
 .aurora.light [data-coding-session] {
-  background-color: #ffffff66;
+  background-color: #ffffff80;
 }
 .aurora.light [data-vcs-diff] {
   background-color: #fbfcfe;

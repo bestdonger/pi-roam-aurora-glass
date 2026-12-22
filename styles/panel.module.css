@@ -219,6 +219,9 @@
 .panel .presets button[aria-pressed="true"] {
   border-color: var(--accent);
 }
+.panel[data-aurora-scheme="light"] .presets span {
+  height: 60px;
+}
 .presets span {
   display: flex;
   gap: 4%;

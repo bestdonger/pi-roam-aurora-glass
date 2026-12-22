@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { chromium } from "playwright";
-import { lightAccents, lightSkies, readable, skies } from "../presets.ts";
+import {
+  lightAccents,
+  lightSkies,
+  readable,
+  skyAccents,
+  skies,
+} from "../presets.ts";
 import {
   loadProfiles,
   updateProfiles,
@@ -226,6 +232,33 @@ test("light panel validates and resets only the active look", async (t) => {
   const hex = panel.getByRole("textbox");
   const pick = (name) =>
     panel.getByRole("button", { name, exact: true }).click({ timeout: 3000 });
+  const follow = panel.getByRole("switch", {
+    name: "Match accent to appearance",
+  });
+  assert.ok(await follow.isChecked());
+  await pick("Nebula");
+  assert.equal(await hex.inputValue(), skyAccents.Nebula);
+  assert.equal(await hex.getAttribute("aria-invalid"), "false");
+  assert.equal(
+    await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue("--aurora-accent"),
+    ),
+    skyAccents.Nebula,
+  );
+  await follow.click();
+  await pick("Forest");
+  assert.equal(await hex.inputValue(), skyAccents.Nebula);
+  await follow.click();
+  assert.equal(await hex.inputValue(), skyAccents.Forest);
+  await pick("Aurora");
+  await hex.selectText();
+  await page.keyboard.insertText(skyAccents.Aurora);
+  assert.equal(await follow.isChecked(), false);
+  await follow.click();
+  await pick("Aurora cyan");
+  assert.equal(await follow.isChecked(), false);
+  await pick("Nebula");
+  assert.equal(await hex.inputValue(), lightAccents.极光青);
   await pick("Glacier blue");
   assert.equal(await hex.inputValue(), lightAccents.冰川蓝);
   for (const [input, hint] of [
@@ -243,12 +276,14 @@ test("light panel validates and resets only the active look", async (t) => {
   assert.equal(await hex.getAttribute("aria-invalid"), "false");
   assert.equal((await profiles()).light.accent, "#123ABC");
   await pick("Forest");
+  assert.equal(await hex.inputValue(), "#123ABC");
   await pick("Gentle");
   await pick("Reset look");
   assert.deepEqual(await profiles(), {
     light: { ...lightDefaults, effects: "轻柔" },
     dark: { ...defaults, effects: "轻柔" },
   });
+  assert.ok(await follow.isChecked());
   assert.equal(await hex.inputValue(), lightDefaults.accent);
   assert.deepEqual(errors, []);
 });
@@ -451,4 +486,147 @@ test("a failed backup preserves both the original bytes and edits in the panel",
       .getAttribute("aria-pressed"),
     "true",
   );
+});
+
+test("Light presets paint distinct textures, freeze at low power and leave Pure white", async (t) => {
+  const { page } = await mountHold(t);
+  const animations = new Set(),
+    textures = new Set();
+  for (const sky of Object.keys(skies)) {
+    for (const mode of ["自动", "节能"]) {
+      const eco = mode === "节能";
+      await page.evaluate(
+        ({ key, sky, mode }) => {
+          const profiles = JSON.parse(localStorage.getItem(key));
+          for (const profile of Object.values(profiles))
+            Object.assign(profile, { mode, brightness: 25, motion: true });
+          profiles.light.sky = sky;
+          localStorage.setItem(key, JSON.stringify(profiles));
+          dispatchEvent(new StorageEvent("storage", { key }));
+        },
+        { key: key + ".v2", sky, mode },
+      );
+      await page.waitForFunction(
+        ({ sky, eco }) => {
+          const root = document.documentElement;
+          return (
+            root.style.getPropertyValue("--aurora-play") ===
+              (eco ? "paused" : "running") &&
+            (sky === "Pure Dark"
+              ? root.hasAttribute("data-aurora-pure")
+              : document.querySelector("canvas")?.dataset.lightSky === sky)
+          );
+        },
+        { sky, eco },
+        { timeout: 2000 },
+      );
+      if (sky === "Pure Dark") {
+        assert.equal(await page.locator("canvas").count(), 0);
+        assert.deepEqual(
+          await page.evaluate(() => {
+            const s = getComputedStyle(document.body);
+            return [s.backgroundColor, s.backgroundImage];
+          }),
+          ["rgb(255, 255, 255)", "none"],
+        );
+        continue;
+      }
+      const result = await page.locator("canvas").evaluate((canvas) => {
+        const style = getComputedStyle(canvas),
+          sample = document.createElement("canvas");
+        sample.width = sample.height = 8;
+        const ctx = sample.getContext("2d");
+        ctx.drawImage(canvas, 0, 0, 8, 8);
+        return {
+          pixels: Array.from(ctx.getImageData(0, 0, 8, 8).data),
+          name: style.animationName,
+          play: style.animationPlayState,
+          opacity: style.opacity,
+          backdrop: getComputedStyle(document.body).backgroundImage,
+        };
+      });
+      assert.match(result.backdrop, /gradient/);
+      assert.ok(result.pixels.some((x, i) => i % 4 === 3 && x > 100));
+      assert.equal(result.opacity, "0.25");
+      assert.notEqual(result.name, "none");
+      assert.equal(result.play, eco ? "paused" : "running");
+      animations.add(result.name);
+      textures.add(result.pixels.join());
+    }
+  }
+  assert.equal(animations.size, 5);
+  assert.equal(textures.size, 5);
+});
+
+test("Light transcript text clears AA on composited glass at the default and maximum brightness", async (t) => {
+  const { page } = await mountHold(t);
+  await page.setViewportSize({ width: 480, height: 360 });
+  await page.evaluate(() => {
+    document
+      .querySelectorAll("aside,article,button,[data-terminal-screen]")
+      .forEach((el) => el.remove());
+    const session = document.createElement("section");
+    session.dataset.codingSession = "";
+    session.style.cssText = "position:fixed;inset:0;color:var(--aurora-text)";
+    document.body.append(session);
+  });
+  for (const sky of Object.keys(skies))
+    for (const brightness of [42, 100]) {
+      await page.evaluate(
+        ({ key, sky, brightness }) => {
+          const profiles = JSON.parse(localStorage.getItem(key));
+          profiles.light.sky = sky;
+          profiles.light.brightness = brightness;
+          profiles.light.motion = profiles.dark.motion = false;
+          localStorage.setItem(key, JSON.stringify(profiles));
+          dispatchEvent(new StorageEvent("storage", { key }));
+        },
+        { key: key + ".v2", sky, brightness },
+      );
+      await page.waitForFunction(
+        ({ sky, brightness }) =>
+          document.documentElement.style.getPropertyValue(
+            "--aurora-brightness",
+          ) === String(brightness / 100) &&
+          (sky === "Pure Dark"
+            ? document.documentElement.hasAttribute("data-aurora-pure")
+            : document.querySelector("canvas")?.dataset.lightSky === sky),
+        { sky, brightness },
+        { timeout: 2000 },
+      );
+      const ratio = await page.evaluate(
+        async (png) => {
+          const image = new Image();
+          image.src = "data:image/png;base64," + png;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = 32;
+          canvas.height = 24;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 0, 0, 32, 24);
+          const data = ctx.getImageData(0, 0, 32, 24).data;
+          const luminance = (rgb) =>
+            [0.2126, 0.7152, 0.0722].reduce((total, weight, i) => {
+              const c = rgb[i] / 255;
+              return (
+                total +
+                weight *
+                  (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+              );
+            }, 0.05);
+          const text = luminance(
+            getComputedStyle(
+              document.querySelector("[data-coding-session]"),
+            ).color.match(/\d+/g),
+          );
+          let min = Infinity;
+          for (let i = 0; i < data.length; i += 4)
+            min = Math.min(min, luminance(data.subarray(i, i + 3)) / text);
+          return min;
+        },
+        (await page.screenshot()).toString("base64"),
+      );
+      t.diagnostic(`${sky} ${brightness}% ${ratio.toFixed(2)}`);
+      assert.ok(ratio >= 4.5, `${sky} ${brightness}% contrast ${ratio}`);
+    }
 });

@@ -17,13 +17,32 @@ export const skies = {
 } as const;
 
 export const lightSkies = {
-  Aurora: ["#dbf6ee", "#eee6ff", "#6cdec7", "#89c6f5", "#c1a3fa"],
-  Midnight: ["#dce9fa", "#e8e6fc", "#87b4df", "#8f9ee2", "#ababde"],
-  Nebula: ["#eae4fc", "#fbe4ef", "#abaff1", "#cc95e8", "#f49ac4"],
-  Glacier: ["#e1f7fc", "#e0ecff", "#8adfea", "#6fc7f0", "#9daef6"],
-  Forest: ["#e3f4df", "#d9f2ed", "#9ada9d", "#66cba6", "#8cd9d4"],
+  Aurora: ["#67e4c4", "#c0a3ff", "#00cf9c", "#34bde2", "#9955ed"],
+  Midnight: ["#838ece", "#c5ccde", "#34429d", "#717bc9", "#e2e6f1"],
+  Nebula: ["#ff9ebd", "#ffbe8c", "#ea4c8d", "#ff8bb1", "#ff9b48"],
+  Glacier: ["#75d1ff", "#edfaff", "#75e2ff", "#249eea", "#ffffff"],
+  Forest: ["#97c88a", "#ffdf83", "#8cbd71", "#398764", "#ffcc53"],
   "Pure Dark": ["transparent", "transparent"],
 } as const satisfies Record<keyof typeof skies, readonly string[]>;
+
+export const skyAccents = {
+  Aurora: "#007F73",
+  Midnight: "#4655B5",
+  Nebula: "#B33672",
+  Glacier: "#006FA8",
+  Forest: "#397441",
+  "Pure Dark": "#485466",
+} satisfies Record<keyof typeof skies, string>;
+
+// The picker and the page share a backdrop, even when the moving bands are dimmed.
+export const lightPreviews = {
+  Aurora: `radial-gradient(ellipse at 0% 28%, ${lightSkies.Aurora[0]}, transparent 60%), radial-gradient(ellipse at 94% 76%, ${lightSkies.Aurora[1]}, transparent 61%), #f1f7ff`,
+  Midnight: `linear-gradient(168deg, ${lightSkies.Midnight[0]}, ${lightSkies.Midnight[1]} 52%, #f6f7fb 92%)`,
+  Nebula: `radial-gradient(ellipse at 14% 70%, ${lightSkies.Nebula[0]}, transparent 64%), radial-gradient(ellipse at 84% 20%, ${lightSkies.Nebula[1]}, transparent 63%), #fff3ed`,
+  Glacier: `linear-gradient(128deg, ${lightSkies.Glacier[0]}, ${lightSkies.Glacier[1]} 42%, #ffffff 56%, #9cdcff 85%, #e1f7ff)`,
+  Forest: `radial-gradient(ellipse at 95% 5%, ${lightSkies.Forest[1]}, transparent 58%), radial-gradient(ellipse at 0% 82%, ${lightSkies.Forest[0]}, transparent 70%), #eff6dc`,
+  "Pure Dark": "#fff",
+} satisfies Record<keyof typeof skies, string>;
 
 export const lightAccents: typeof accents = {
   极光青: "#007F73",

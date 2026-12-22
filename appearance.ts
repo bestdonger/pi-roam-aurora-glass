@@ -1,5 +1,5 @@
 import type { Scheme } from "./scheme.ts";
-import { lightSkies, skies } from "./presets.ts";
+import { lightPreviews, lightSkies, skies, skyAccents } from "./presets.ts";
 import { effects, speeds, type Options } from "./settings.ts";
 import { mountSky } from "./sky.ts";
 import base from "./styles/tokens.module.css";
@@ -35,7 +35,12 @@ export function paint(
   canvas?: HTMLCanvasElement,
 ) {
   if (sky !== "Pure Dark")
-    return mountSky(motion.sky, palette(scheme)[sky].slice(2), canvas);
+    return mountSky(
+      motion.sky,
+      palette(scheme)[sky].slice(2),
+      canvas,
+      scheme === "light" ? sky : undefined,
+    );
 }
 
 export function preview(v: Options, scheme: Scheme = "dark") {
@@ -49,6 +54,9 @@ export function preview(v: Options, scheme: Scheme = "dark") {
   const filter = (n: number) => (n ? `blur(${n}px) saturate(145%)` : "none");
   const duration = low ? Math.min(80, effects[v.effects]) : effects[v.effects];
   const vars = {
+    ...(scheme === "light"
+      ? { backdrop: lightPreviews[v.sky], tint: skyAccents[v.sky] }
+      : {}),
     depth: `${v.depth}%`,
     accent: v.accent,
     left,

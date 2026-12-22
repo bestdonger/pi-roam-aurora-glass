@@ -2,12 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { accents, readable, skies } from "../presets.ts";
+import { accents, readable, skyAccents, skies } from "../presets.ts";
 import {
   defaults,
   lightDefaults,
   loadProfiles,
   profileStore,
+  visualDefaults,
 } from "../settings.ts";
 const key = "bestdonger.aurora-glass.appearance";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -142,7 +143,13 @@ test("v2 validates visuals independently and recovers each shared field from eit
     const common = { motion: false, speed: "快速", mode: "节能" };
     assert.deepEqual(loadProfiles(key, true), {
       dark: { ...defaults, ...common },
-      light: { ...lightDefaults, depth: 39, sky: "Nebula", ...common },
+      light: {
+        ...lightDefaults,
+        depth: 39,
+        sky: "Nebula",
+        accent: skyAccents.Nebula,
+        ...common,
+      },
     });
     assert.equal(data.get(v2), raw);
   }
@@ -170,7 +177,13 @@ test("v2 validates visuals independently and recovers each shared field from eit
   };
   assert.deepEqual(loadProfiles(key), {
     dark: { ...defaults, depth: 57, ...common },
-    light: { ...lightDefaults, depth: 39, sky: "Nebula", ...common },
+    light: {
+      ...lightDefaults,
+      depth: 39,
+      sky: "Nebula",
+      accent: skyAccents.Nebula,
+      ...common,
+    },
   });
 });
 
@@ -297,4 +310,51 @@ test("tabs merge only edited fields inside the lock, including rapid changes", a
   await b.change("dark", { mode: "节能" });
   assert.equal(loadProfiles(key).light.sky, "Forest");
   assert.equal(loadProfiles(key).light.mode, "节能");
+});
+
+test("v1.2 light defaults follow the preset, manual colors survive reload and reset", async (t) => {
+  const data = storage(t);
+  for (const sky of Object.keys(skies)) {
+    assert.ok(readable(skyAccents[sky], "light"));
+    for (const accent of [undefined, "#007f73", "#FFFFFF"]) {
+      data.set(v2, JSON.stringify({ light: { sky, accent } }));
+      assert.deepEqual(loadProfiles(key).light, {
+        ...lightDefaults,
+        sky,
+        accent: skyAccents[sky],
+        autoAccent: true,
+      });
+    }
+  }
+  data.set(v2, JSON.stringify({ light: { sky: "Forest", accent: "#123abc" } }));
+  const store = profileStore(key, () => {});
+  assert.equal(store.current.light.autoAccent, false);
+  await store.change("light", { sky: "Nebula" });
+  assert.equal(loadProfiles(key).light.accent, "#123ABC");
+  await store.change("light", { accent: "#007F73" });
+  assert.equal(loadProfiles(key).light.autoAccent, false);
+  await store.change("light", { sky: "Forest" });
+  assert.equal(loadProfiles(key).light.accent, "#007F73");
+  await store.change("light", visualDefaults("light"));
+  assert.deepEqual(loadProfiles(key), { light: lightDefaults, dark: defaults });
+});
+
+test("stale preset and accent edits merge independently in both directions", async (t) => {
+  storage(t);
+  const a = profileStore(key, () => {}),
+    b = profileStore(key, () => {});
+  await a.change("light", { accent: lightDefaults.accent });
+  await b.change("light", { sky: "Forest" });
+  assert.equal(b.current.light.accent, lightDefaults.accent);
+  assert.equal(b.current.light.autoAccent, false);
+  await a.change("light", { autoAccent: true });
+  assert.equal(a.current.light.accent, skyAccents.Forest);
+  await b.change("light", { sky: "Nebula" });
+  assert.deepEqual(loadProfiles(key), {
+    dark: defaults,
+    light: { ...lightDefaults, sky: "Nebula", accent: skyAccents.Nebula },
+  });
+  await a.change("light", { autoAccent: false });
+  assert.equal(a.current.light.sky, "Nebula");
+  assert.equal(loadProfiles(key).light.accent, skyAccents.Forest);
 });

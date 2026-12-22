@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import {
   accents,
   lightAccents,
-  lightSkies,
+  lightPreviews,
   readable,
   skies,
 } from "./presets.ts";
@@ -71,8 +71,9 @@ function Hex({
         maxLength={7}
         spellCheck={false}
         onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          const hex = e.target.value.toUpperCase();
+        // React filters same-value changes, but pasting the current HEX pins it.
+        onInput={(e) => {
+          const hex = e.currentTarget.value.toUpperCase();
           setDraft(hex);
           if (readable(hex, scheme)) apply(hex);
         }}
@@ -113,7 +114,7 @@ export function Panel({
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  const toggle = (name: "on" | "motion", label: string) => (
+  const toggle = (name: "on" | "motion" | "autoAccent", label: string) => (
     <label className={css.row}>
       {label}
       <input
@@ -151,7 +152,6 @@ export function Panel({
   const low = v.mode === "节能";
   const light = scheme === "light";
   const palette = light ? lightAccents : accents;
-  const backgrounds = light ? lightSkies : skies;
   const pure = v.sky === "Pure Dark";
   return (
     <dialog
@@ -195,7 +195,7 @@ export function Panel({
           <legend>{t("appearance")}</legend>
           <div className={css.presets}>
             {(Object.keys(skies) as Options["sky"][]).map((sky) => {
-              const [a, b, c, d, e] = backgrounds[sky];
+              const [a, b, c, d, e] = skies[sky];
               return (
                 <button
                   key={sky}
@@ -204,10 +204,10 @@ export function Panel({
                 >
                   <span
                     style={{
-                      background: c
-                        ? `radial-gradient(ellipse at 20% 80%,${c},transparent 50%),radial-gradient(ellipse at 80% 35%,${e},transparent 50%),linear-gradient(155deg,${a} 20%,${d},${b} 80%)`
-                        : light
-                          ? "#ffffff"
+                      background: light
+                        ? lightPreviews[sky]
+                        : c
+                          ? `radial-gradient(ellipse at 20% 80%,${c},transparent 50%),radial-gradient(ellipse at 80% 35%,${e},transparent 50%),linear-gradient(155deg,${a} 20%,${d},${b} 80%)`
                           : "#000000",
                     }}
                   />
@@ -216,22 +216,24 @@ export function Panel({
               );
             })}
           </div>
+          {light && toggle("autoAccent", t("autoAccent"))}
           <div className={css.row}>
             <span>{t("accent")}</span>
             <div className={css.swatches}>
               {(Object.keys(accents) as (keyof typeof accents)[]).map(
                 (title) => {
                   const accent = palette[title];
+                  const selected = !v.autoAccent && accent === v.accent;
                   return (
                     <button
                       key={title}
                       aria-label={t(title)}
                       title={t(title)}
-                      aria-pressed={accent === v.accent}
+                      aria-pressed={selected}
                       style={{ backgroundColor: accent }}
                       onClick={() => change({ accent })}
                     >
-                      {accent === v.accent ? "✓" : ""}
+                      {selected ? "✓" : ""}
                     </button>
                   );
                 },

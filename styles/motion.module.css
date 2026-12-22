@@ -16,6 +16,61 @@
     transform: scale(1.18) translate(-3%, 4%) rotate(-4deg);
   }
 }
+.sky:where([data-light-sky="Aurora"]) {
+  animation-name: flow;
+}
+@keyframes flow {
+  45% {
+    transform: scale(1.24, 1.15) translate(7%, -3%);
+  }
+  to {
+    transform: scale(1.28, 1.22) translate(-8%, 4%);
+  }
+}
+.sky:where([data-light-sky="Midnight"]) {
+  animation-name: twilight;
+}
+@keyframes twilight {
+  to {
+    transform: scale(1.24) translate(8%, 5%);
+  }
+}
+.sky:where([data-light-sky="Nebula"]) {
+  animation-name: breathe;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.36) translate(-3%, 2%);
+  }
+  to {
+    transform: scale(1.12) translate(3%, -2%);
+  }
+}
+.sky:where([data-light-sky="Glacier"]) {
+  animation-name: sweep;
+}
+@keyframes sweep {
+  from {
+    transform: scale(1.32) translate(-11%, -4%);
+  }
+  to {
+    transform: scale(1.32) translate(11%, 4%);
+  }
+}
+.sky:where([data-light-sky="Forest"]) {
+  animation-name: sway;
+}
+@keyframes sway {
+  35% {
+    transform: scale(1.24) translate(3%, 5%);
+  }
+  70% {
+    transform: scale(1.16, 1.22) translate(-2%, -4%);
+  }
+  to {
+    transform: scale(1.23) translate(-4%, 4%);
+  }
+}
 .hidden .sky {
   animation-play-state: paused;
 }

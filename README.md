@@ -50,10 +50,14 @@ Press **⌘⇧G** or **Ctrl+Shift+G** to switch between Aurora Glass and Pi Roam
 
 The panel edits the active appearance. Light and Dark save the following settings separately. Reset restores defaults for the active appearance only.
 
+In Light, Aurora blends jade and lavender, Midnight fades from indigo to silver, Nebula mixes rose and apricot, Glacier uses diagonal ice-blue highlights, and Forest pairs sage with golden light. Pure stays white. Lowering brightness dims the bands while keeping the backdrop.
+
+On upgrade, the old Light default `#007F73` follows the background, even if you picked that exact value yourself. Select it again to pin it. Other custom colors stay fixed.
+
 | Setting | What to try |
 | --- | --- |
 | Background | All six presets support both modes. Pure skips the aurora canvas and uses a light or dark background. |
-| Accent | Light defaults to `#007F73` and Dark to `#96FFEC`. Choose a preset or enter `#RRGGBB`. |
+| Accent | In Light, the accent follows the background. Pick a color or enter `#RRGGBB` to keep it across backgrounds. Dark keeps its `#96FFEC` default. |
 | Panel depth | Raise it to let less of the background show through the panels. |
 | Blur | Lower it for sharper detail behind the glass. Set it to zero to remove blur. |
 | Aurora brightness | Lower it if bright bands distract you while reading. |

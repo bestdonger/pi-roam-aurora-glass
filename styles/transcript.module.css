@@ -1,10 +1,17 @@
 .aurora [data-composer] [data-composer-field] {
   background: var(--aurora-composer, var(--aurora-message));
-  border-color: light-dark(#26466338, #d0edff38);
+  border-color: light-dark(var(--aurora-line), #d0edff38);
   border-radius: var(--r18);
   backdrop-filter: var(--aurora-frost);
   box-shadow: var(--aurora-rim);
   caret-color: var(--aurora-accent);
+}
+/* Keep WebKit's backdrop sampling away from the scrolling transcript edge.
+   The light field already has a near-opaque gradient. */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .aurora[data-aurora-scheme="light"] [data-main-foot] [data-composer-field] {
+    backdrop-filter: none;
+  }
 }
 .aurora [data-composer] [data-composer-field]:focus-within {
   border-color: color-mix(in srgb, var(--aurora-accent) 64%, transparent);
