@@ -1,0 +1,77 @@
+.aurora:root {
+  --r6: 6px;
+  --r8: 8px;
+  --r10: 10px;
+  --r14: 14px;
+  --r18: 18px;
+  --aurora-sea: #10233d;
+  --aurora-violet: #a5a1ff;
+  --aurora-base: #060b20;
+  --aurora-ink: #f5f9ff;
+  --aurora-text: #bfcee7;
+  --aurora-muted: #9aaec9;
+  --aurora-info: #83cffa;
+  --aurora-success: #83ebc2;
+  --aurora-warning: #ffd28a;
+  --aurora-error: #ffadb4;
+  --aurora-error-bg: #391d31eb;
+  --aurora-weak: #b4e9ff20;
+  --aurora-line: #b4e9ff30;
+  --aurora-strong: #b4e9ff66;
+  --aurora-hover: color-mix(in srgb, var(--aurora-accent) 12%, transparent);
+  --aurora-pressed: #040d2470;
+  --aurora-selected: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--aurora-accent) 19%, transparent),
+    color-mix(in srgb, var(--aurora-violet) 15%, transparent)
+  );
+  --aurora-pane: rgb(10 19 45 / var(--aurora-depth));
+  --aurora-glass:
+    linear-gradient(130deg, #d0efff12, transparent 65%), var(--aurora-pane);
+  --aurora-overlay: linear-gradient(140deg, #1a3352f5, #131736f7);
+  --aurora-message: linear-gradient(120deg, #22516bc9, #443d76b3);
+  --aurora-card: linear-gradient(115deg, #12314b99, #201f4599);
+  --aurora-inset: #08193270;
+  --aurora-rim:
+    inset 0 1px #e8fbff50, inset 1px 0 #eaffff24, 0 10px 32px #02051c44;
+  --aurora-shadow: 0 18px 56px #01051b80;
+  --aurora-duration: var(--aurora-timing);
+  --semantic-color-background-canvas: #0b1229;
+  --semantic-color-background-surface: #141e39;
+  --semantic-color-text-primary: var(--aurora-ink);
+  --semantic-color-text-secondary: var(--aurora-text);
+  --semantic-color-icon-secondary: #b6cbe7;
+  --semantic-color-border-secondary: var(--aurora-weak);
+  --semantic-color-border-primary: var(--aurora-line);
+  --semantic-color-background-fill-selected: var(--aurora-hover);
+  --semantic-color-focus-ring: var(--aurora-accent);
+  --semantic-color-text-link: var(--aurora-accent);
+  --semantic-color-icon-link: var(--aurora-accent);
+  --semantic-color-text-information: var(--aurora-info);
+  --semantic-color-icon-information: var(--aurora-info);
+  --semantic-color-text-positive: var(--aurora-success);
+  --semantic-color-icon-positive: var(--aurora-success);
+  --semantic-color-text-negative: var(--aurora-error);
+  --semantic-color-icon-negative: var(--aurora-error);
+  --semantic-color-text-warning: var(--aurora-warning);
+  --semantic-color-icon-warning: var(--aurora-warning);
+  --semantic-transition-movement-popup: var(--aurora-duration) ease-out;
+  --semantic-transition-fade-duration: var(--aurora-duration);
+  --semantic-transition-fade-content-duration: var(--aurora-duration);
+  --semantic-transition-fade: var(--aurora-duration) ease-out;
+  --semantic-transition-fade-content: var(--aurora-duration) ease-out;
+  --semantic-transition-feedback: var(--aurora-duration) ease-out;
+  --semantic-transition-feedback-duration: var(--aurora-duration);
+}
+.aurora.eco:root {
+  --aurora-rim: inset 0 0 0 1px var(--aurora-line);
+  --aurora-shadow: 0 6px 12px #01051b55;
+  --aurora-overlay: #121e39;
+}
+.aurora body {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 3% 42%, var(--aurora-left), transparent 52%),
+    radial-gradient(ellipse at 90% 62%, var(--aurora-right), transparent 50%),
+    var(--aurora-base);
+}

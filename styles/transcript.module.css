@@ -1,0 +1,488 @@
+/* Keep the same glass on hover and press as on the sent bubble. */
+.aurora [data-composer] [data-composer-field] {
+  background: var(--aurora-message);
+  border-color: #d0edff38;
+  border-radius: var(--r18);
+  backdrop-filter: var(--aurora-frost);
+  box-shadow: var(--aurora-rim);
+  caret-color: var(--aurora-accent);
+}
+.aurora [data-composer] [data-composer-field]:focus-within {
+  border-color: color-mix(in srgb, var(--aurora-accent) 64%, transparent);
+  box-shadow:
+    var(--aurora-rim),
+    0 0 18px var(--aurora-hover);
+}
+.aurora
+  [data-composer-field]
+  [data-chip-id]:not([data-selected])
+  [data-chip-kind]:not([data-upload="failed"], [data-mention-unavailable]) {
+  border-radius: var(--r6);
+  background: #0c223e66;
+  box-shadow: inset 0 0 0 1px var(--aurora-line);
+}
+
+/* Conversation answers, compaction summaries and handoff notes share Markdown styling. */
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  [data-code-snippet][data-variant="block"] {
+  background: linear-gradient(115deg, #091d33cc, #121632cc);
+  border-radius: var(--r14);
+  box-shadow: inset 0 0 0 1px var(--aurora-line);
+  color: #e0ebff;
+}
+/* The copy overlay and its edge fade share the native gray fill. */
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  [data-code-snippet][data-variant="block"]
+  > span:has([data-copy-state]) {
+  --semantic-color-background-fill-secondary: transparent;
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  [data-code-snippet][data-variant="block"]
+  [data-copy-state] {
+  background: color-mix(in srgb, var(--aurora-sea) 92%, transparent);
+  border-radius: var(--r8);
+  box-shadow: inset 0 0 0 1px var(--aurora-line);
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  [data-code-snippet]
+  [data-copy-state="idle"] {
+  color: #b4e9ff;
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  [data-code-snippet][data-variant="block"]
+  [data-copy-state]:is(:hover, :focus-visible) {
+  background: #20405c;
+  box-shadow: inset 0 0 0 1px var(--aurora-strong);
+}
+.aurora :is([data-transcript-markdown], [data-transcript-context]) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--r14);
+  background: var(--aurora-card);
+  box-shadow: inset 0 0 0 1px var(--aurora-line);
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  table
+  tr
+  > :is(th, td) {
+  padding-inline: clamp(8px, 1.6vw, 16px);
+}
+.aurora :is([data-transcript-markdown], [data-transcript-context]) th {
+  background: #94eaff14;
+  color: #bcfff4;
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  thead
+  tr:first-child
+  th:first-child {
+  border-start-start-radius: var(--r14);
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  thead
+  tr:first-child
+  th:last-child {
+  border-start-end-radius: var(--r14);
+}
+.aurora :is([data-transcript-markdown], [data-transcript-context]) tbody td {
+  border-block-start: 1px solid #c8eaff20;
+}
+.aurora
+  :is([data-transcript-markdown], [data-transcript-context])
+  code[data-variant="soft"] {
+  background: #83cffa18;
+  color: #c3f4ff;
+  box-shadow: inset 0 0 0 1px var(--aurora-weak);
+  border-radius: var(--r6);
+}
+.aurora [data-composer-send]:enabled {
+  background: var(--aurora-accent);
+  color: #060b20;
+  border-radius: 50%;
+}
+.aurora [data-composer-send]:enabled:hover {
+  background: color-mix(in srgb, var(--aurora-accent) 65%, white);
+}
+.aurora [data-transcript-user="own"] > :first-child {
+  background: var(--aurora-message);
+  box-shadow: var(--aurora-rim);
+  border-radius: var(--r18);
+}
+/* Keep the app's original mark and the start screen's 52px layout measurement. */
+.aurora [data-coding-start-composer] svg[viewBox="0 0 4 4"][width="52"] {
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 30% 9%, #ffffffaa, transparent 26%),
+    radial-gradient(ellipse at 60% 115%, var(--aurora-accent), transparent 49%),
+    linear-gradient(145deg, #509aff, #02051c66 54%, #b195ff);
+  box-shadow:
+    inset 2px 3px 4px #ffffff88,
+    inset -2px -3px 7px var(--aurora-accent),
+    inset 5px -6px 12px #b195ff,
+    0 0 32px #deefff40;
+}
+
+/* Keep the transcript and composer aligned, including the host's 2rem gutters. */
+.aurora [data-transcript-scroller] > [data-selectable],
+.aurora div:has(> [data-main-foot] [data-composer]),
+.aurora div:has(> [data-coding-start-composer]) {
+  max-inline-size: clamp(52rem, 88%, 62rem);
+}
+
+/* Two extra CSS pixels at default zoom, following the native text scale. */
+.aurora :is([data-transcript-markdown], [data-transcript-context]) {
+  --semantic-typography-prose-primary-font-size: 1.125rem;
+}
+.aurora [data-transcript-user],
+.aurora [data-composer-field] {
+  --semantic-typography-ui-primary: var(
+      --semantic-typography-ui-primary-font-weight
+    )
+    1.125rem / var(--semantic-typography-ui-primary-line-height)
+    var(--semantic-typography-ui-primary-font-family);
+}
+.aurora
+  [data-transcript-answer]
+  [data-mention-open]
+  [data-mention-type]:not([data-mention-unavailable]),
+.aurora
+  [data-composer-field]
+  [data-chip-id]:not([data-selected])
+  [data-mention-type]:not([data-mention-unavailable]) {
+  border-radius: var(--r6);
+  background: #83cffa18;
+  box-shadow: inset 0 0 0 1px var(--aurora-weak);
+}
+.aurora
+  [data-transcript-answer]
+  [data-mention-open]:hover
+  [data-mention-type]:not([data-mention-unavailable]) {
+  background: var(--aurora-hover);
+}
+
+/* Message quotes and Markdown blockquotes keep their native text and truncation. */
+.aurora [data-transcript-quoted],
+.aurora :is([data-transcript-markdown], [data-transcript-context]) blockquote {
+  background: var(--aurora-inset);
+  border-inline-start: 3px solid var(--aurora-accent);
+  border-radius: var(--r10);
+  color: #d2e4f5;
+}
+
+/* Scope to the result cards, leaving review threads and file previews alone. */
+.aurora
+  :is(
+    [data-control-item],
+    [data-terminals-card],
+    [data-subagent-card],
+    [data-files-upload-row],
+    [data-model-tools-image],
+    [data-things-shown],
+    [data-things-shown-unavailable],
+    [data-ports-card-closed],
+    [data-ports-card-forward]
+  ) {
+  --semantic-color-border-secondary: var(--aurora-line);
+  --semantic-color-icon-secondary: var(--aurora-accent);
+  background: var(--aurora-card);
+  border-radius: var(--r14);
+  box-shadow: 0 2px 6px #02051c18;
+  transition:
+    box-shadow var(--aurora-duration),
+    background-color var(--aurora-duration);
+
+  &:where(:hover, :focus-within) {
+    --semantic-color-border-secondary: var(--aurora-strong);
+    background-color: var(--aurora-hover);
+    box-shadow: 0 3px 10px #02051c30;
+  }
+  & [data-icon-button] {
+    border-radius: var(--r8);
+  }
+}
+.aurora [data-control-item][data-status="done"] {
+  --semantic-color-text-secondary: var(--aurora-success);
+}
+.aurora
+  :is(
+    [data-files-upload-state="asking"],
+    [data-control-item][data-status="interrupted"],
+    [data-control-item][data-status="cancelled"],
+    [data-things-shown-unavailable]
+  ) {
+  --semantic-color-text-secondary: var(--aurora-warning);
+  --semantic-color-icon-secondary: var(--aurora-warning);
+}
+.aurora:root
+  :is(
+    [data-control-item][data-status="error"],
+    [data-files-upload-state="failed"],
+    [data-upload-failed],
+    [data-terminals-failed]
+  ) {
+  --semantic-color-text-secondary: var(--aurora-error);
+  --semantic-color-icon-secondary: var(--aurora-error);
+  --semantic-color-text-negative: var(--aurora-error);
+  --semantic-color-icon-negative: var(--aurora-error);
+  transition-property: box-shadow;
+  --semantic-color-border-secondary: #ffadb448;
+  background: var(--aurora-error-bg);
+  color: var(--aurora-error);
+  border-radius: var(--r14);
+}
+
+/* Run details. Keep nested calls compact and the code surface steady over the moving sky. */
+.aurora [data-transcript-steps]:has([data-transcript-step]) {
+  padding: 16px 12px 24px;
+  background: linear-gradient(135deg, #12283e99, #111932b3);
+  border-radius: var(--r14);
+}
+.aurora [data-transcript-step] {
+  --timeline-title-font: 550 0.9375rem/1.5
+    var(--semantic-typography-ui-primary-font-family);
+  --timeline-description-font: 400 0.8125rem/1.5
+    var(--semantic-typography-ui-secondary-font-family);
+  --timeline-pad: 8px;
+  --timeline-gap: 12px;
+  --semantic-color-icon-secondary: var(--aurora-accent);
+  --semantic-color-text-secondary: #bbcade;
+  --semantic-color-border-secondary: #9edce733;
+  --semantic-color-text-negative: var(--aurora-error);
+  --semantic-color-icon-negative: var(--aurora-error);
+}
+.aurora [data-transcript-nested] {
+  --timeline-title-font: 500 0.875rem/1.5
+    var(--semantic-typography-ui-primary-font-family);
+  --timeline-pad: 4px;
+  --timeline-gap: 8px;
+  padding-block-end: 4px;
+}
+.aurora [data-transcript-step] button[aria-expanded]:has(> span + svg) {
+  border-radius: var(--r10);
+}
+.aurora [data-transcript-step] button[data-panel-open] {
+  background: linear-gradient(100deg, #81ebde19, #b0bdff0a);
+  color: #c0fff3;
+}
+.aurora [data-transcript-step] button[aria-expanded]:hover {
+  background-color: #bce6ff10;
+}
+/* Leave the summary in the accessible name when its full text is visible below. */
+.aurora
+  [data-transcript-step]
+  button[data-panel-open]
+  > span:first-child
+  > span:nth-child(2) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+.aurora [data-transcript-step] [data-step-time] {
+  color: var(--aurora-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+}
+.aurora
+  [data-transcript-step]
+  :is(
+    [data-transcript-script-calls],
+    section:has(> [data-step-code]):not([data-step-error])
+      > span:first-child
+      > span:first-child
+  ) {
+  color: #a4dedf;
+  font: 550 0.8125rem/1.5 var(--semantic-typography-ui-primary-font-family);
+}
+.aurora
+  [data-transcript-step]
+  [data-code-snippet]:where(
+    [data-variant="block"]:not([data-terminals-failed])
+  ),
+.aurora
+  [data-code-snippet]:is(
+    [data-ports-details],
+    [data-mcp-details],
+    [data-radius-details],
+    [data-ssh-details],
+    [data-ssh-install-command]
+  ) {
+  border-radius: var(--r14);
+  background: #091528e8;
+  box-shadow: inset 0 0 0 1px #afdbff24;
+  color: #e0ebff;
+}
+.aurora [data-transcript-step] [data-step-code] code {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.aurora
+  [data-transcript-step]
+  :is([data-step-error], [data-tools-code-error])
+  [data-code-snippet] {
+  background: var(--aurora-error-bg);
+  box-shadow: inset 0 0 0 1px #ffadb448;
+  color: #ffd3d6;
+}
+.aurora :is([data-transcript-markdown], [data-transcript-context]) {
+  & h1 {
+    font-size: 1.375rem;
+  }
+  & h2 {
+    font-size: 1.25rem;
+  }
+  & h3 {
+    font-size: 1.125rem;
+  }
+  & :is(h1, h2, h3):not(:first-child) {
+    margin-block-start: 1.5rem;
+  }
+  & :is(h1, h2, h3) + * {
+    margin-block-start: 0.5rem;
+  }
+  &
+    :is(
+      blockquote,
+      ul,
+      ol,
+      table,
+      [data-code-snippet][data-variant="block"]
+    ):not(:first-child) {
+    margin-block-start: 0.75rem;
+  }
+  & [data-code-snippet][data-variant="block"] code {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  & a[href] {
+    color: var(--aurora-accent);
+    text-underline-offset: 3px;
+  }
+}
+.aurora [data-transcript-marker] {
+  --semantic-color-border-secondary: var(--aurora-weak);
+  --semantic-color-text-secondary: var(--aurora-muted);
+  font-size: 0.8125rem;
+}
+.aurora
+  :is(
+    [data-transcript-failed],
+    [data-transcript-edge="failed"],
+    [data-transcript-gap="failed"]
+  ) {
+  color: var(--aurora-error);
+  background: var(--aurora-error-bg);
+  border-radius: var(--r10);
+}
+.aurora [data-composer-send]:enabled:active {
+  background: color-mix(in srgb, var(--aurora-accent) 86%, #060b20);
+}
+.aurora [data-copy-state="copied"] {
+  color: var(--aurora-success);
+}
+.aurora [data-copy-state="error"] {
+  color: var(--aurora-error);
+}
+
+/* All incoming messages use the same bubble, preserving sender and outcome colors. */
+.aurora
+  [data-transcript-user]:not([data-transcript-user="own"])
+  > :first-child {
+  background: var(--aurora-card);
+  border-radius: var(--r14);
+  box-shadow:
+    inset 0 0 0 1px var(--aurora-line),
+    inset 0 1px var(--aurora-weak);
+  --semantic-color-text-secondary: var(--aurora-text);
+  & [data-transcript-agent-output] {
+    color: var(--aurora-text);
+  }
+  & button[aria-expanded][aria-controls] {
+    color: var(--aurora-accent);
+    border-radius: var(--r6);
+  }
+  & time {
+    color: var(--aurora-muted);
+    font-size: 0.75rem;
+  }
+}
+
+/* The ticker owns the hit area, edge fade, focus ring and negative items. */
+.aurora :is([data-transcript-activity], [data-transcript-step-row]) {
+  --semantic-color-background-fill-ghost-neutral-hover: var(--aurora-hover);
+  --semantic-color-background-fill-ghost-neutral-active: var(--aurora-pressed);
+  --semantic-color-focus-halo: var(--aurora-accent);
+
+  &[data-active] {
+    --semantic-color-icon-secondary: var(--aurora-accent);
+  }
+  &[data-active]::before {
+    background-image: linear-gradient(100deg, var(--aurora-hover), transparent);
+    border-radius: var(--r10);
+    box-shadow: inset 2px 0 var(--aurora-accent);
+  }
+  &[data-active] [data-current][data-semantic="neutral"] {
+    animation: none;
+    color: var(--aurora-ink);
+  }
+}
+
+/* One chip at rest or at work. Failed counts retain their own negative tone. */
+.aurora [data-subagents-bar] [data-subagents-summary] {
+  --semantic-color-background-fill-secondary: var(--aurora-inset);
+  --semantic-color-background-fill-secondary-hover: var(--aurora-hover);
+  --semantic-color-background-fill-secondary-active: var(--aurora-pressed);
+  --semantic-color-border-edge: var(--aurora-line);
+  --semantic-color-focus-halo: var(--aurora-accent);
+  border-radius: var(--r10);
+
+  &[data-subagents-summary-state="running"] {
+    --semantic-color-border-edge: color-mix(
+      in srgb,
+      var(--aurora-accent) 40%,
+      transparent
+    );
+    background-image: var(--aurora-selected);
+  }
+  &[data-popup-open] {
+    --semantic-color-border-edge: var(--aurora-accent);
+  }
+  & [data-subagents-count="running"] {
+    color: var(--aurora-accent);
+  }
+}
+
+/* Keep native truncation, narrow-pane fallbacks and the meter's warning colors. */
+.aurora [data-composer-footer] {
+  & :is([data-providers-picker="pick"], [data-figure]) {
+    --semantic-color-background-fill-ghost-neutral-hover: var(--aurora-hover);
+    --semantic-color-background-fill-ghost-neutral-active: var(
+      --aurora-pressed
+    );
+    --semantic-color-focus-halo: var(--aurora-accent);
+    border-radius: var(--r8);
+  }
+  & [data-providers-name] {
+    color: var(--aurora-ink);
+  }
+  & [data-composer-figures] {
+    background: var(--aurora-inset);
+    border-radius: var(--r8);
+    box-shadow: inset 0 0 0 1px var(--aurora-weak);
+  }
+  & [data-figure="context"] {
+    --semantic-color-background-fill-primary: var(--aurora-accent);
+  }
+}
+.aurora [data-figure-detail="context"] [data-part="used"] {
+  --semantic-color-background-fill-primary: var(--aurora-accent);
+}

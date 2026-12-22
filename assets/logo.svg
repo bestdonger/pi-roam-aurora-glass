@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Aurora Glass">
+  <defs>
+    <linearGradient id="f0" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3524a8"/><stop offset="1" stop-color="#b993ff"/></linearGradient>
+    <linearGradient id="f67" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#517aff"/><stop offset="1" stop-color="#3524a8"/></linearGradient>
+    <linearGradient id="f145" x1="0.65" y1="0" x2="0.42" y2="1"><stop stop-color="#97ffed"/><stop offset="1" stop-color="#338aff"/></linearGradient>
+    <linearGradient id="f217" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#97ffed"/><stop offset="1" stop-color="#27dacc"/></linearGradient>
+    <linearGradient id="f288" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#e5ffff"/><stop offset="1" stop-color="#97ffed"/></linearGradient>
+    <linearGradient id="f356" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#27dacc"/><stop offset="1" stop-color="#b993ff"/></linearGradient>
+    <linearGradient id="f436" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27dacc"/><stop offset="1" stop-color="#338aff"/></linearGradient>
+    <linearGradient id="f505" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b993ff"/><stop offset="1" stop-color="#8057f4"/></linearGradient>
+    <linearGradient id="f575" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5ffff"/><stop offset="1" stop-color="#e5ffff"/></linearGradient>
+  </defs>
+  <path d="M210 48H302L490 454H378Z" fill="url(#f0)" opacity="1"/>
+  <path d="M302 48L399 258 345 384 256 159Z" fill="url(#f67)" opacity="0.8"/>
+  <path d="M22 454L210 48H302L134 454Z" fill="url(#f145)" opacity="1"/>
+  <path d="M22 454L210 48 172 319Z" fill="url(#f217)" opacity="0.87"/>
+  <path d="M210 48H302L172 319Z" fill="url(#f288)" opacity="0.48"/>
+  <path d="M22 454L172 319 399 258 437 340Z" fill="url(#f356)" opacity="0.94"/>
+  <path d="M22 454L172 319 134 423Z" fill="url(#f436)" opacity="1"/>
+  <path d="M399 258L437 340 378 454Z" fill="url(#f505)" opacity="1"/>
+  <path d="M172 319L399 258 393 265Z" fill="url(#f575)" opacity="1"/>
+</svg>

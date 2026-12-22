@@ -1,0 +1,46 @@
+{
+  "name": "pi-roam-aurora-glass",
+  "version": "1.1.0",
+  "description": "A customizable aurora and liquid glass theme for Pi Roam, featuring animated backgrounds, translucent surfaces, and real-time appearance controls.",
+  "author": "bestdonger",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:bestdonger/pi-roam-aurora-glass",
+  "homepage": "https://bestdonger.github.io/pi-roam-aurora-glass/",
+  "keywords": [
+    "pi-roam",
+    "pi-roam-plugin",
+    "aurora",
+    "glassmorphism",
+    "theme"
+  ],
+  "files": [
+    "plugin.json",
+    "*.ts",
+    "*.tsx",
+    "!*.d.ts",
+    "styles/*.css",
+    "CHANGELOG.md",
+    "README.zh-CN.md"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "check": "tsc && prettier --check '*.ts' '*.tsx' 'styles/*.css' 'tests/*.mjs' 'site/*.ts' && pi-roam plugin check .",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tests/build-site.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-roam": "1.11.0",
+    "@types/react": "19.2.14",
+    "esbuild": "0.28.2",
+    "playwright": "^1.56.0",
+    "prettier": "^3.6.0",
+    "typescript": "^5.9.3"
+  }
+}

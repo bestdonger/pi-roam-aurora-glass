@@ -1,0 +1,361 @@
+/* Style popup surfaces, never their positioning wrappers or the list inside a command dialog.
+   Base UI tooltips have side/align and focusable attributes but may have no explicit role. */
+.aurora:root
+  :where(
+    [role="dialog"],
+    [role="alertdialog"],
+    [data-command-menu],
+    [role="menu"][data-side],
+    [role="listbox"][data-side],
+    [role="presentation"][data-side][data-base-ui-focusable]:has(
+        [role="listbox"]
+      ),
+    [data-providers-models][data-side],
+    [data-subagents-list][data-side],
+    [data-figure-detail][data-side],
+    [role="tooltip"],
+    [data-base-ui-focusable][data-side][data-align]:not([role])
+  ):not([data-files-viewer], [data-transcript-viewer]) {
+  @media (forced-colors: none) {
+    border-color: transparent;
+  }
+  background: var(--aurora-overlay);
+  backdrop-filter: var(--aurora-overlay-filter);
+  box-shadow:
+    inset 0 0 0 1px var(--aurora-line),
+    inset 0 1px #ffffff24,
+    var(--aurora-shadow);
+  border-radius: var(--r14);
+}
+.aurora
+  :is([role="dialog"], [role="alertdialog"]):not(
+    [data-side],
+    [data-files-viewer],
+    [data-transcript-viewer]
+  ):not([data-sheet-frame="drawer"], [data-me="sheet"]) {
+  border-radius: var(--r18);
+}
+.aurora
+  :is([data-sheet-frame="drawer"], [data-me="sheet"])[role="dialog"]:not(
+    [data-side]
+  ) {
+  border-radius: var(--r18) var(--r18) 0 0;
+}
+.aurora:root
+  :is(
+    [role="tooltip"],
+    [data-base-ui-focusable][data-side][data-align]:not([role])
+  ):not(:has([role="listbox"])) {
+  border-radius: var(--r8);
+}
+
+/* Use the kit's keyboard-highlight state alongside pointer and touch feedback. */
+.aurora
+  :is(
+    [role^="menuitem"],
+    [role="option"],
+    [data-command-row],
+    [data-me-section]
+  ) {
+  border-radius: var(--r8);
+  transition:
+    background-color var(--aurora-duration) ease,
+    color var(--aurora-duration) ease;
+}
+.aurora
+  :is(
+    [role^="menuitem"],
+    [role="option"],
+    [data-command-row],
+    [data-me-section],
+    [data-subagents-row] > button:first-child,
+    [data-terminals-item]:not([role="treeitem"]),
+    [data-files-entry]:not([role="treeitem"]),
+    [data-files-crumb],
+    [data-vcs-tree-file],
+    [data-vcs-tree-folder]
+  ):not(:disabled, [data-disabled], [aria-disabled="true"]) {
+  &:is(
+    [aria-current="page"],
+    [aria-current="true"],
+    [data-current=""],
+    [aria-checked="true"],
+    [aria-selected="true"],
+    [data-selected]
+  ) {
+    background: var(--aurora-selected);
+  }
+  &:is([data-highlighted], :focus-visible) {
+    background-color: var(--aurora-hover);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--aurora-hover);
+    }
+  }
+  &:is(:active, [data-touch-press]) {
+    background-color: var(--aurora-pressed);
+  }
+}
+.aurora
+  :is([role="menu"], [data-command-menu], [data-me], [role="tooltip"])
+  kbd:not(:has(kbd)) {
+  border-radius: var(--r6);
+  background: #c5eaff0d;
+  box-shadow: inset 0 0 0 1px var(--aurora-line);
+}
+
+/* Elanor draws icon-button fills on ::before. Keep its disabled and danger rules intact. */
+.aurora [data-hierarchy][data-semantic]:not([data-composer-send]) {
+  border-radius: var(--r8);
+  transition:
+    background-color var(--aurora-duration) ease,
+    color var(--aurora-duration) ease;
+}
+.aurora [data-icon-button][data-hierarchy]:not([data-composer-send])::before {
+  border-radius: inherit;
+  transition:
+    background-color var(--aurora-duration) ease,
+    color var(--aurora-duration) ease;
+}
+.aurora
+  [data-hierarchy][data-semantic="neutral"]:not(
+    [data-composer-send],
+    [data-disabled],
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  --semantic-color-background-fill-ghost-hover: var(--aurora-hover);
+  --semantic-color-background-fill-ghost-active: var(--aurora-pressed);
+  --semantic-color-background-fill-ghost-neutral-hover: var(--aurora-hover);
+  --semantic-color-background-fill-ghost-neutral-active: var(--aurora-pressed);
+  &[aria-pressed="true"] {
+    background: var(--aurora-selected);
+  }
+}
+.aurora
+  :is(
+    [data-hierarchy],
+    [data-icon-button],
+    [role^="menuitem"],
+    [data-command-row],
+    [data-me-section],
+    button[role="combobox"][data-variant="ghost"],
+    [data-files-crumb],
+    [data-vcs-navigator]
+  ):focus-visible {
+  outline: 2px solid var(--aurora-accent);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--aurora-accent) 14%, transparent);
+}
+
+/* Native account settings and grouped preferences. */
+.aurora [data-me="modal"] > div:has(> nav) {
+  background: linear-gradient(150deg, #94dfff12, #090e2738);
+  border-inline-end-color: var(--aurora-line);
+}
+.aurora [data-preference-group] > :not(h3) {
+  background: #a7ddff09;
+  border-radius: var(--r10);
+  box-shadow: inset 0 0 0 1px var(--aurora-weak);
+}
+/* Keep Elanor’s focus and invalid states on the control that draws the border. */
+.aurora
+  :is(
+    button[role="combobox"][data-variant="default"],
+    span[data-density]:has(> input[type="search"]),
+    input[data-files-filter],
+    input[data-subagents-filter],
+    input[data-keys-search],
+    input[data-key-input],
+    :is(
+        [data-me],
+        [data-sheet-frame],
+        [data-things-workspace-settings],
+        [data-things-thing-settings],
+        [data-preference-group]
+      )
+      input:is([type="text"], [type="number"], [type="url"], [type="password"])
+  ):not(
+    [aria-hidden="true"],
+    [data-command-menu] input,
+    input[role="combobox"],
+    span[data-density] > input
+  ) {
+  --semantic-color-background-fill-secondary: var(--aurora-inset);
+  --semantic-color-background-fill-secondary-hover: var(--aurora-hover);
+  --semantic-color-border-edge: var(--aurora-line);
+  --semantic-color-focus-halo: color-mix(
+    in srgb,
+    var(--aurora-accent) 35%,
+    transparent
+  );
+  border-radius: var(--r10);
+  caret-color: var(--aurora-accent);
+}
+/* The switch/checkbox track supplies its own focus ring on ::before. */
+.aurora :is(span[role="switch"], span[role="checkbox"]) {
+  --semantic-color-focus-halo: var(--aurora-accent);
+  &:focus-visible::before {
+    outline-offset: 2px;
+  }
+  --semantic-color-background-switch: var(--aurora-strong);
+  --semantic-color-background-switch-selected: var(--aurora-accent);
+  --semantic-color-background-switch-knob: var(--aurora-ink);
+  --semantic-color-background-checkbox: var(--aurora-inset);
+  --semantic-color-background-checkbox-hover: var(--aurora-hover);
+  --semantic-color-background-checkbox-active: var(--aurora-pressed);
+  --semantic-color-background-checkbox-selected: var(--aurora-accent);
+  --semantic-color-icon-checkbox-indicator: var(--aurora-base);
+  &[data-checked] {
+    --semantic-color-background-switch-knob: var(--aurora-base);
+  }
+}
+.aurora [data-coding-inbox-icon] {
+  background: var(--aurora-hover);
+  color: var(--aurora-accent);
+  border-radius: var(--r8);
+}
+
+/* The tree paints only after the indentation guides, on ::after. */
+.aurora [role="treeitem"]:is([data-terminals-item], [data-files-entry]) {
+  --semantic-color-background-fill-ghost-neutral-hover: var(--aurora-hover);
+  --semantic-color-background-fill-ghost-neutral-active: var(--aurora-selected);
+  --semantic-color-focus-halo: var(--aurora-accent);
+  border-radius: var(--r8);
+}
+.aurora
+  :is(
+    [data-vcs-tree-file],
+    [data-vcs-tree-folder],
+    [data-terminals-item]:not([role="treeitem"]),
+    [data-subagents-row] > button:first-child
+  ) {
+  border-radius: var(--r8);
+}
+.aurora [data-files-failed] {
+  --semantic-color-text-secondary: var(--aurora-error);
+  color: var(--aurora-error);
+  background: var(--aurora-error-bg);
+  border-radius: var(--r10);
+}
+
+/* A phone bar's unread dot also carries data-notice, with no semantic value. */
+.aurora
+  :is([data-notice], [data-semantic]:has([data-sign])):is(
+    [data-semantic="information"],
+    [data-semantic="warning"],
+    [data-semantic="negative"],
+    [data-semantic="positive"]
+  ) {
+  --notice-tone: var(--aurora-info);
+  &[data-semantic="warning"] {
+    --notice-tone: var(--aurora-warning);
+  }
+  &[data-semantic="negative"] {
+    --notice-tone: var(--aurora-error);
+  }
+  &[data-semantic="positive"] {
+    --notice-tone: var(--aurora-success);
+  }
+  background-color: color-mix(in srgb, var(--notice-tone) 12%, #0a142bd9);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--notice-tone) 32%, transparent);
+  border-radius: var(--r14);
+  & [data-sign] {
+    color: var(--notice-tone);
+  }
+}
+
+/* Tool chrome only. Leave ANSI, patch lines, media, and Markdown content untouched. */
+.aurora
+  :is(
+    [data-terminals-footer],
+    [data-terminals-opens-footer],
+    [data-files-foot],
+    [data-files-crumbs]
+  ),
+.aurora :is([data-vcs-pane], [data-vcs-file]) > header,
+.aurora
+  :is([data-markdown-documents-view], [data-markdown-documents-editing])
+  > div:has(
+    > :is(
+      [data-markdown-documents-edit],
+      [data-markdown-documents-comment],
+      [data-markdown-documents-done]
+    )
+  ) {
+  background: linear-gradient(115deg, #95dbff0d, #ae97ff0d);
+  border-color: var(--aurora-weak);
+}
+.aurora [data-vcs-file] {
+  border-color: var(--aurora-line);
+  border-radius: var(--r14);
+}
+.aurora [data-vcs-file] > header {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.aurora :is([data-vcs-comment-form], [data-markdown-documents-comment-form]) {
+  background: #0c1a34df;
+  border-radius: var(--r10);
+}
+.aurora
+  :is(
+    [data-me],
+    [data-things-workspace-settings],
+    [data-things-thing-settings],
+    [data-coding-start]
+  )
+  h1 {
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 1.25;
+}
+.aurora
+  :is([data-me], [data-things-workspace-settings], [data-things-thing-settings])
+  h2 {
+  font-size: 1.25rem;
+}
+.aurora
+  :is(
+    [data-me-section],
+    [data-command-row],
+    [role^="menuitem"],
+    [role="option"]
+  ) {
+  font-size: 0.875rem;
+  &:is([aria-disabled="true"], [data-disabled], :disabled) {
+    color: var(--aurora-muted);
+    box-shadow: none;
+  }
+}
+.aurora
+  :is(
+    [data-files-loading],
+    [data-coding-menu-loading],
+    [data-coding-frame-loading],
+    [data-coding-view-loading]
+  ) {
+  color: var(--aurora-muted);
+  --semantic-color-background-fill-secondary: var(--aurora-hover);
+}
+
+/* The entire command header is one search field, including its icon and chips. */
+.aurora [data-command-menu] form:has(input[role="combobox"]),
+.aurora [data-providers-models] :has(> input[data-providers-search]) {
+  border-block-end-color: var(--aurora-line);
+  transition: box-shadow var(--aurora-duration) ease;
+  &:focus-within {
+    box-shadow: inset 0 -2px
+      color-mix(in srgb, var(--aurora-accent) 60%, transparent);
+  }
+  & input[role="combobox"] {
+    caret-color: var(--aurora-accent);
+  }
+}
+@media (forced-colors: active) {
+  .aurora [data-command-menu] form input[role="combobox"]:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

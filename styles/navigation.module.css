@@ -1,0 +1,63 @@
+.aurora [data-frame] {
+  background: var(--aurora-pane);
+}
+/* The compact sidebar otherwise repaints the title row and rail with opaque fills. */
+.aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed] {
+  border-image: none;
+  border-inline-end-color: var(--semantic-color-border-secondary);
+}
+.aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed],
+.aurora [data-coding-sidebar],
+.aurora [data-pane-header],
+.aurora [data-pane-tabs],
+.aurora [data-coding-strip],
+.aurora div:has(> [data-pane-chips]) {
+  background: var(--aurora-glass);
+  backdrop-filter: var(--aurora-frost);
+  box-shadow: inset -1px 0 #d0eaff26;
+}
+.aurora [data-pane-header] > :first-child {
+  background: transparent;
+}
+.aurora
+  :is([data-pane-tab], [data-coding-chip], [data-pane-chip]):not(
+    [data-active]
+  ):hover {
+  background-color: var(--aurora-hover);
+}
+.aurora :is([data-pane-tab], [data-coding-chip], [data-pane-chip])[data-active],
+.aurora
+  [data-coding-sidebar]
+  div:has(> :is([data-coding-row], [data-coding-thing])[aria-current="page"]),
+.aurora
+  [data-coding-sidebar]
+  [aria-current="page"]:not([data-coding-row], [data-coding-thing]) {
+  background: var(--aurora-selected);
+  box-shadow: inset 0 1px #ffffff29;
+}
+/* Keep the native fade masks and let the sky show through the edges. */
+.aurora [data-transcript-scroller] + div[aria-hidden="true"] {
+  background-color: #0b122966;
+}
+.aurora
+  [data-coding-session]
+  [data-main-foot]
+  > div:first-child:not([data-composer])::before {
+  background-color: #0b1229a6;
+}
+
+.aurora
+  :is(
+    [data-pane-header],
+    [data-pane-tabs],
+    [data-coding-strip],
+    div:has(> [data-pane-chips])
+  ) {
+  backdrop-filter: var(--aurora-bar-filter);
+}
+.aurora :is([data-pane-tab], [data-coding-chip], [data-pane-chip]):active {
+  background-color: var(--aurora-pressed);
+}
+.aurora [data-coding-sidebar] {
+  font-size: 0.875rem;
+}

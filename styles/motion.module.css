@@ -1,0 +1,84 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: var(--aurora-brightness);
+  filter: var(--aurora-frost);
+  transform: scale(1.1);
+  animation: drift var(--aurora-speed) ease-in-out infinite alternate;
+  animation-play-state: var(--aurora-play);
+}
+@keyframes drift {
+  to {
+    transform: scale(1.18) translate(-3%, 4%) rotate(-4deg);
+  }
+}
+.hidden .sky {
+  animation-play-state: paused;
+}
+.aurora
+  :is(
+    [data-composer-field],
+    [data-copy-state],
+    [data-pane-tab],
+    [data-coding-chip],
+    [data-pane-chip],
+    [data-composer-send],
+    [data-subagents-bar] [data-subagents-summary],
+    [data-composer-footer] [data-figure]
+  ) {
+  transition-property: background-color, border-color, box-shadow, color;
+  transition-duration: var(--aurora-duration);
+  transition-timing-function: ease-out;
+}
+/* Paint the palette before enabling feedback on existing controls. */
+.aurora.starting:root {
+  --aurora-duration: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora:root[data-color-scheme] {
+    --aurora-duration: 0ms;
+  }
+  .sky {
+    animation: none;
+  }
+}
+/* Keep the OS in charge of geometry on overlay scrollbars and in high contrast. */
+@media (forced-colors: none) {
+  .aurora
+    :is(
+      [data-transcript-scroller],
+      [data-coding-rail-scroll],
+      [data-pane-body],
+      [data-command-menu],
+      [data-code-snippet],
+      [data-step-code],
+      [data-composer-field]
+    ) {
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--aurora-strong) transparent;
+      scrollbar-width: thin;
+    }
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--aurora-line);
+      border-radius: 99px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--aurora-strong);
+    }
+    &::-webkit-scrollbar-thumb:active {
+      background: var(--aurora-accent);
+    }
+  }
+}

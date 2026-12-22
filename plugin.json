@@ -1,0 +1,8 @@
+{
+  "name": "bestdonger.aurora-glass",
+  "version": "1.1.0",
+  "title": "Aurora Glass",
+  "description": "Animated auroras and glass surfaces. Search for Aurora Glass to customize your theme.",
+  "icon": "auto_awesome",
+  "requires": ["pi.chrome", "pi.commands"]
+}

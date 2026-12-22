@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta property="og:image" content="https://bestdonger.github.io/pi-roam-aurora-glass/social.png" />
+    <title>Aurora Glass for Pi Roam</title>
+    <meta
+      name="description"
+      content="Try six skies, five accent colors and adjustable glass surfaces in Aurora Glass for Pi Roam."
+    />
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="main.css" />
+    <script defer src="main.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <path
+          id="folder"
+          d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 10h20"
+        />
+        <path id="file" d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4" />
+        <path id="terminal" d="m4 6 6 6-6 6m9 0h7" />
+        <path id="copy" d="M9 9h12v12H9ZM15 6V3H3v12h3" />
+        <path id="check" d="m4 12 5 5L20 6" />
+        <path
+          id="branch"
+          d="M6 3v12m0 0a3 3 0 1 0 .1 0M18 9a3 3 0 1 0-.1 0M6 15q12 0 12-6"
+        />
+      </defs>
+    </svg>
+    <main>
+      <section class="settings">
+        <nav>
+          <img alt="" src="logo.svg" width="46" height="46" /><a
+            href="https://github.com/bestdonger/pi-roam-aurora-glass"
+            >GitHub</a
+          ><button id="lang">中文</button>
+        </nav>
+        <h1>Aurora Glass</h1>
+        <p data-zh="为 Pi Roam 调配你的极光与毛玻璃。">
+          Bring the northern lights to Pi Roam.
+        </p>
+        <noscript>Enable JavaScript to try the theme.</noscript>
+        <div class="switch">
+          <button id="native" data-zh="原生外观">Native</button
+          ><button id="theme" data-zh="极光玻璃">Aurora Glass</button>
+        </div>
+        <div class="options">
+          <div class="row">
+            <span data-zh="背景">Background</span
+            ><button id="reset" data-zh="恢复默认">Reset</button>
+          </div>
+          <div id="skies"></div>
+          <div class="row">
+            <span data-zh="强调色">Accent</span>
+            <div id="accents"></div>
+          </div>
+          <label
+            ><span data-zh="面板深度">Depth</span
+            ><input type="range" id="depth" min="20" max="90" /><output
+              for="depth"
+            ></output
+          ></label>
+          <label
+            ><span data-zh="磨砂">Blur</span
+            ><input type="range" id="blur" min="0" max="40" /><output
+              for="blur"
+            ></output
+          ></label>
+          <label
+            ><span data-zh="背景动画">Animate sky</span
+            ><input type="checkbox" id="motion" role="switch"
+          /></label>
+        </div>
+        <button id="install">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#copy" /></svg
+          ><span data-zh="复制安装命令">Copy install command</span>
+        </button>
+        <small
+          aria-live="polite"
+          id="status"
+          data-zh="交互预览 · 使用 Pi Roam CLI 安装。"
+          >Interactive preview · Install via the Pi Roam CLI.</small
+        >
+      </section>
+      <section
+        data-coding-app
+        data-frame
+        aria-label="Pi Roam example"
+        lang="en"
+      >
+        <aside data-coding-sidebar>
+          <header>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <use href="#folder" />
+            </svg>
+            helioscope
+          </header>
+          <div class="tree">
+            <strong>Files</strong>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#folder" /></svg
+              >src
+            </div>
+            <div class="indent">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#folder" /></svg
+              >data
+            </div>
+            <div class="deep">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >flux.json
+            </div>
+            <div class="indent" aria-current="page">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >solar.ts
+            </div>
+            <div class="indent">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >chart.ts
+            </div>
+            <div class="indent">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >theme.css
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#folder" /></svg
+              >tests
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >index.html
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >README.md
+            </div>
+            <strong>Changes</strong>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >solar.ts <b>+2</b><em>−1</em>
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <use href="#file" /></svg
+              >chart.ts <b>+18</b>
+            </div>
+          </div>
+          <footer>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <use href="#branch" />
+            </svg>
+            main
+          </footer>
+        </aside>
+        <article data-coding-session>
+          <header data-pane-header>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+              /></svg
+            >Solar activity dashboard <small>Pi Roam</small>
+          </header>
+          <section
+            data-transcript-scroller
+            tabindex="0"
+            aria-label="Sample conversation"
+          >
+            <div data-selectable>
+              <div data-transcript-user="own">
+                <div>
+                  Build a solar activity dashboard. Plot the last 24 hours of
+                  X-ray flux and highlight the strongest flare.
+                </div>
+              </div>
+              <div class="agent">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 20V5h11a5 5 0 0 1 0 10H9v-5h6" /></svg
+                >Pi
+              </div>
+              <div data-transcript-steps>
+                <details data-transcript-step>
+                  <summary>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <use href="#terminal" /></svg
+                    >Read flux.json and updated 2 files
+                    <b
+                      ><svg aria-hidden="true" viewBox="0 0 24 24">
+                        <use href="#check" /></svg
+                    ></b>
+                  </summary>
+                  <code
+                    >Read src/data/flux.json<br />Edit src/solar.ts<br />Write
+                    src/chart.ts<br />Run npm test</code
+                  >
+                </details>
+              </div>
+              <section data-transcript-answer>
+                <div data-transcript-markdown>
+                  <p>
+                    The dashboard marks the peak flare in amber. I updated
+                    <span data-mention-open
+                      ><span data-mention-type="file">solar.ts</span></span
+                    >
+                    to find the strongest reading across the full day.
+                  </p>
+                  <div data-code-snippet data-variant="block">
+                    <div class="filename">
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <use href="#file" /></svg
+                      >src/solar.ts
+                      <button data-copy-state="idle" aria-label="Copy code">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <use href="#copy" />
+                        </svg>
+                      </button>
+                    </div>
+                    <pre><em>− const peak = readings.at(-1)</em><b>+ const peak = readings.reduce((a, b) =&gt;</b><b>+   a.flux &gt; b.flux ? a : b)</b></pre>
+                  </div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Time (UTC)</th>
+                        <th>Flare class</th>
+                        <th>Flux (W/m²)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>06:24</td>
+                        <td>C3.2</td>
+                        <td>3.2 × 10⁻⁶</td>
+                      </tr>
+                      <tr>
+                        <td>14:08</td>
+                        <td><strong>M2.1</strong></td>
+                        <td>2.1 × 10⁻⁵</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p>
+                    All tests passed, including the midnight boundary in
+                    <code data-variant="soft">chart.ts</code>.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </section>
+          <div class="bottom">
+            <section data-main-foot>
+              <div data-composer>
+                <div data-composer-field>
+                  <span>Ask a follow-up…</span>
+                  <div class="tools">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M12 4v16M4 12h16" /></svg
+                    ><svg aria-hidden="true" viewBox="0 0 24 24">
+                      <use href="#terminal" />
+                    </svg>
+                    Code <span>⌄</span
+                    ><button
+                      data-composer-send
+                      aria-label="Sample send button"
+                      aria-disabled="true"
+                      tabindex="-1"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M12 20V4m-7 7 7-7 7 7" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
