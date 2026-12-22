@@ -1,6 +1,11 @@
 .aurora [data-frame] {
   background: var(--aurora-pane);
 }
+/* A shared title row already has the tab band's glass underneath it. */
+.aurora [data-frame] > header[data-top-bar]:not([data-top-bar="row"]) {
+  background: var(--aurora-glass);
+  backdrop-filter: var(--aurora-bar-filter);
+}
 /* The compact sidebar otherwise repaints the title row and rail with opaque fills. */
 .aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed] {
   border-image: none;

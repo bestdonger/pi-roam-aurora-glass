@@ -140,6 +140,32 @@ async function mountHold(t) {
   return { page, root, wait, errors, attach };
 }
 
+test("only standalone top bars paint a glass layer", async (t) => {
+  const { page, root, wait } = await mountHold(t);
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div data-frame><header data-top-bar="phone"></header>
+       <header data-top-bar="row"></header><div data-pane-tabs></div></div>`,
+    );
+  });
+  for (const scheme of ["light", "dark"]) {
+    await root.evaluate(
+      (el, value) => (el.dataset.colorScheme = value),
+      scheme,
+    );
+    await wait(scheme);
+    const [bar, shared, tabs] = await page
+      .locator("[data-frame] > *")
+      .evaluateAll((els) =>
+        els.map((el) => getComputedStyle(el).backgroundImage),
+      );
+    assert.match(bar, /linear-gradient/);
+    assert.equal(bar, tabs);
+    assert.equal(shared, "none");
+  }
+});
+
 test("native theme, OS changes, reuse, toggle and storage sync", async (t) => {
   const { page, root, wait, errors } = await mountHold(t);
   await page.evaluate(
