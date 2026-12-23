@@ -29,6 +29,7 @@ test("release manifests and archive contents agree", () => {
   const paths = files.map((f) => f.path);
   for (const file of [
     "web.tsx",
+    "chat-width.ts",
     "plugin.json",
     "plugin.ts",
     "i18n.ts",

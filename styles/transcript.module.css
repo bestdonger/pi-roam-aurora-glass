@@ -12,6 +12,13 @@
   .aurora[data-aurora-scheme="light"] [data-main-foot] [data-composer-field] {
     backdrop-filter: none;
   }
+  /* Give WebKit an inline box for the native caret. The placeholder is
+     absolutely positioned, and generated content stays out of the draft. */
+  .aurora
+    [data-composer-field]
+    [data-message][data-empty]:focus:not([data-composing])::after {
+    content: "\200b";
+  }
 }
 .aurora [data-composer] [data-composer-field]:focus-within {
   border-color: color-mix(in srgb, var(--aurora-accent) 64%, transparent);
@@ -149,19 +156,59 @@
 .aurora [data-transcript-scroller] > [data-selectable],
 .aurora div:has(> [data-main-foot] [data-composer]),
 .aurora div:has(> [data-coding-start-composer]) {
-  max-inline-size: clamp(52rem, 88%, 62rem);
+  max-inline-size: var(--aurora-column, clamp(52rem, 88%, 62rem));
 }
 
-/* Two extra CSS pixels at default zoom, following the native text scale. */
+.aurora [data-aurora-resize] {
+  display: none;
+}
+
+@container (inline-size >= 688px) {
+  .aurora [data-transcript-scroller] > [data-selectable],
+  .aurora div:has(> [data-main-foot] [data-composer]),
+  .aurora div:has(> [data-coding-start-composer]),
+  .aurora [data-aurora-resize] {
+    --aurora-column: var(--aurora-manual, clamp(52rem, 88%, 62rem));
+    --aurora-manual: min(var(--aurora-chat-width), 100% - 48px);
+  }
+
+  .aurora [data-aurora-resize] {
+    all: unset;
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    margin-block: auto;
+    height: min(100%, 144px);
+    width: 14px;
+    --edge: max(17px, (100% - var(--aurora-column)) / 2 - 7px);
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    &[data-aurora-resize="left"] {
+      left: var(--edge);
+    }
+    &[data-aurora-resize="right"] {
+      right: var(--edge);
+    }
+    &:is(:hover, :focus-visible, [data-dragging])::before {
+      content: "";
+      position: absolute;
+      inset: 6px 6px;
+      border-radius: 2px;
+      background: var(--aurora-accent, currentColor);
+    }
+  }
+}
+
 .aurora :is([data-transcript-markdown], [data-transcript-context]) {
-  --semantic-typography-prose-primary-font-size: 1.125rem;
+  --semantic-typography-prose-primary-font-size: 1rem;
 }
 .aurora [data-transcript-user],
 .aurora [data-composer-field] {
   --semantic-typography-ui-primary: var(
       --semantic-typography-ui-primary-font-weight
     )
-    1.125rem / var(--semantic-typography-ui-primary-line-height)
+    1rem / var(--semantic-typography-ui-primary-line-height)
     var(--semantic-typography-ui-primary-font-family);
 }
 .aurora
@@ -507,4 +554,83 @@
 }
 .aurora [data-figure-detail="context"] [data-part="used"] {
   --semantic-color-background-fill-primary: var(--aurora-accent);
+}
+
+/* Base UI mirrors the selection in a sibling input, including when the
+   visible level is shortened. Leave the compact trigger's ::after hit area intact. */
+.aurora [data-composer-footer] [data-providers-thinking] {
+  gap: 0.3rem;
+  text-transform: capitalize;
+  &:hover {
+    background-color: var(--aurora-hover);
+  }
+  &::before {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: var(--level-color, var(--aurora-accent));
+    mask: var(--aurora-thinking-icon) center / contain no-repeat;
+  }
+  /* Use the label's baseline in the footer, not the leading icon's edge. */
+  & > span:first-child {
+    align-self: baseline;
+  }
+  & > span:first-child::after {
+    content: "";
+    display: inline-block;
+    width: 0.35rem;
+    height: 0.35rem;
+    margin: 0 0.2rem 0.2rem 0.4rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  &:has(~ input[value="off"]) {
+    --level-color: var(--aurora-muted);
+  }
+  &:has(~ input:is([value="minimal"], [value="low"])) {
+    --level-color: light-dark(#2181b8, #83cffa);
+  }
+  &:has(~ input[value="high"]) {
+    --level-color: light-dark(#7846cb, #bf9aff);
+  }
+  &:has(~ input:is([value="xhigh"], [value="max"])) {
+    --level-color: light-dark(#ad6500, #ffc45c);
+  }
+}
+
+/* Only annotate the portal opened by a composer, leaving Settings alone. */
+.aurora[data-aurora-zh]:has(
+    [data-composer-footer] [data-providers-thinking][aria-expanded="true"]
+  )
+  [data-providers-level] {
+  text-transform: capitalize;
+  & > :first-child::after {
+    content: var(--level-description);
+    margin-inline-start: 0.75rem;
+    font-size: 0.8125rem;
+    opacity: 0.8;
+  }
+  &[data-providers-level="off"] {
+    --level-description: "关闭思考";
+  }
+  &[data-providers-level="minimal"] {
+    --level-description: "最少思考";
+  }
+  &[data-providers-level="low"] {
+    --level-description: "低";
+  }
+  &[data-providers-level="medium"] {
+    --level-description: "中";
+  }
+  &[data-providers-level="high"] {
+    --level-description: "高";
+  }
+  &[data-providers-level="xhigh"] {
+    --level-description: "极高";
+  }
+  &[data-providers-level="max"] {
+    --level-description: "最大";
+  }
 }

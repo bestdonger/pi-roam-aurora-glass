@@ -35,7 +35,8 @@ const toggle: Command = {
 };
 const key = aurora.id("appearance");
 function Hold() {
-  const { t } = useMessages(messages);
+  const { t, locale } = useMessages(messages);
+  const chinese = locale?.startsWith("zh") ?? false;
   const me = useMe();
   const owner = me?.kind === "person" && me.owner;
   const theme = useSyncExternalStore(watchTheme, themeSnapshot);
@@ -69,7 +70,10 @@ function Hold() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, [owner, store]);
-  useLayoutEffect(() => (active ? activate() : undefined), [active]);
+  useLayoutEffect(
+    () => (active ? activate(chinese) : undefined),
+    [active, chinese],
+  );
   useLayoutEffect(() => {
     if (!active || value.sky === "Pure Dark") {
       canvas.current = null;

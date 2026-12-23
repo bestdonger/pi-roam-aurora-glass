@@ -91,7 +91,7 @@ async function mountHold(t) {
           b.onLoad({ filter: /.*/, namespace: "pi" }, () => ({
             contents: `
  export const defineFacet=f=>f, Translations={}, AutoAwesomeIcon=null,command=()=>{},pageHold=(_,c)=>window.Hold=c;
- export const useCommand=(c,f)=>window[c.id]=f,useMe=()=>({kind:'person',owner:true}),useMessages=()=>({t:undefined});
+ export const useCommand=(c,f)=>window[c.id]=f,useMe=()=>({kind:'person',owner:true}),useMessages=()=>({t:undefined, locale:document.documentElement.lang});
  export const plugin=name=>({id:id=>name+'.'+id,messages:()=>({message:x=>x})});`,
           }));
         },
@@ -655,4 +655,185 @@ test("Light transcript text clears AA on composited glass at the default and max
       t.diagnostic(`${sky} ${brightness}% ${ratio.toFixed(2)}`);
       assert.ok(ratio >= 4.5, `${sky} ${brightness}% contrast ${ratio}`);
     }
+});
+
+test("composer thinking icon follows the native selection and menu labels", async (t) => {
+  const { page, root, wait } = await mountHold(t);
+  const { outputFiles } = await build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: "tsx",
+      contents: `
+    import {createRoot} from 'react-dom/client';
+    import * as D from './node_modules/@earendil-works/elanor-react/dist/dropdown/index.js';
+    createRoot(document.body.appendChild(document.createElement('div'))).render(
+      <div data-composer-footer style={{display:'flex',alignItems:'baseline'}}>
+        <D.Root><D.Trigger variant="ghost" density="compact" data-providers-model-trigger=""><span>Model</span></D.Trigger></D.Root>
+        <D.Root defaultValue="medium">
+        <D.Trigger variant="ghost" density="compact" data-providers-thinking=""><D.Value>{x=>x}</D.Value></D.Trigger>
+        <D.Portal><D.Positioner><D.Popup><D.List>
+          {['off','minimal','low','medium','high','xhigh','max'].map(x=><D.Item key={x} value={x} data-providers-level={x}><D.ItemText>{x}</D.ItemText><D.ItemIndicator/></D.Item>)}
+        </D.List></D.Popup></D.Positioner></D.Portal>
+      </D.Root></div>);`,
+    },
+    bundle: true,
+    write: false,
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  await page.addStyleTag({
+    path: "node_modules/@earendil-works/elanor-react/dist/elanor.min.css",
+  });
+  await page.addScriptTag({ content: outputFiles[0].text });
+  page.setDefaultTimeout(3000);
+  const trigger = page.locator("[data-providers-thinking]");
+  await trigger.click();
+  const off = page.locator('[data-providers-level="off"]');
+  assert.equal(
+    await off.evaluate(
+      (el) => getComputedStyle(el.firstElementChild, "::after").content,
+    ),
+    "none",
+  );
+  await off.click();
+  await off.waitFor({ state: "hidden" });
+  await root.evaluate((el) => {
+    el.lang = "zh-CN";
+    el.dataset.colorScheme = "dark";
+  });
+  await wait("dark");
+  assert.match(
+    await trigger.evaluate((el) => getComputedStyle(el, "::before").maskImage),
+    /svg/,
+  );
+  for (const scheme of ["light", "dark"]) {
+    await root.evaluate((el, s) => (el.dataset.colorScheme = s), scheme);
+    await wait(scheme);
+    const colors = new Set();
+    for (const [level, label] of Object.entries({
+      off: "关闭思考",
+      minimal: "最少思考",
+      low: "低",
+      medium: "中",
+      high: "高",
+      xhigh: "极高",
+      max: "最大",
+    })) {
+      await trigger.click();
+      await page
+        .locator(`[data-providers-thinking][aria-expanded="true"]`)
+        .waitFor();
+      const item = page.locator(`[data-providers-level="${level}"]`);
+      assert.equal(
+        await item.evaluate(
+          (el) => getComputedStyle(el.firstElementChild, "::after").content,
+        ),
+        JSON.stringify(label),
+      );
+      await item.click();
+      await item.waitFor({ state: "hidden" });
+      assert.equal(await trigger.textContent(), level);
+      const model = page.locator("[data-providers-model-trigger]");
+      assert.equal(
+        (await trigger.boundingBox()).y,
+        (await model.boundingBox()).y,
+      );
+      colors.add(
+        await trigger.evaluate(
+          (el) => getComputedStyle(el, "::before").backgroundColor,
+        ),
+      );
+    }
+    assert.equal(colors.size, 5);
+  }
+});
+
+test("chat width follows both handles, survives remount and resets", async (t) => {
+  const { page, errors } = await mountHold(t);
+  await page.addStyleTag({
+    content: `section {width:1200px;position:relative;container-type:inline-size} [data-selectable],section>div:has(>[data-main-foot]) {margin:auto;width:100%;height:120px}`,
+  });
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      `<section><div data-transcript-scroller><div data-selectable></div></div><div><div data-main-foot><div data-composer></div></div></div></section>`,
+    ),
+  );
+  const left = page.locator("[data-aurora-resize=left]");
+  const right = page.locator("[data-aurora-resize=right]");
+  const widths = () =>
+    page
+      .locator("[data-selectable], section>div:has(>[data-main-foot])")
+      .evaluateAll((els) => els.map((el) => el.offsetWidth));
+  const resize = (w) =>
+    page.locator("section").evaluate((el, w) => (el.style.width = `${w}px`), w);
+  async function drag(handle, dx) {
+    const { x, y } = await handle.boundingBox();
+    await page.mouse.move(x + 7, y + 40);
+    await page.mouse.down();
+    await page.mouse.move(x + 7 + dx, y + 40, { steps: 4 });
+    await page.mouse.up();
+  }
+  await left.waitFor({ timeout: 2000 });
+  assert.deepEqual(await widths(), [992, 992]);
+  await drag(left, 76);
+  assert.deepEqual(await widths(), [840, 840]);
+  const toggle = () =>
+    page.evaluate(() => window["bestdonger.aurora-glass.toggle"]());
+  await toggle();
+  await left.waitFor({ state: "detached", timeout: 2000 });
+  assert.equal(
+    await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue("--aurora-chat-width"),
+    ),
+    "",
+  );
+  await toggle();
+  await left.waitFor({ timeout: 2000 });
+  assert.deepEqual(await widths(), [840, 840]);
+  const scroller = page.locator("[data-transcript-scroller]");
+  await scroller.evaluate((el) => el.replaceWith(el.cloneNode(true)));
+  assert.equal(await page.locator("[data-aurora-resize]").count(), 2);
+  await right.press("ArrowRight");
+  assert.deepEqual(await widths(), [856, 856]);
+  await right.press("ArrowLeft");
+  await resize(750);
+  assert.deepEqual(await widths(), [702, 702]);
+  await resize(687);
+  assert.equal(await left.isVisible(), false);
+  assert.deepEqual(await widths(), [687, 687]);
+  await resize(1200);
+  assert.deepEqual(await widths(), [840, 840]);
+  await right.press("ArrowRight");
+  assert.deepEqual(await widths(), [856, 856]);
+  await drag(right, -150);
+  assert.deepEqual(await widths(), [640, 640]);
+  await drag(right, 310);
+  assert.deepEqual(await widths(), [1152, 1152]);
+  await right.dblclick({ timeout: 2000 });
+  assert.deepEqual(await widths(), [992, 992]);
+  await resize(750);
+  await page.addStyleTag({
+    content: `[data-transcript-scroller]{height:240px;overflow-y:scroll} [data-selectable]{height:900px}`,
+  });
+  const box = await right.boundingBox();
+  const pane = await scroller.boundingBox();
+  assert.ok(box.x + box.width <= pane.x + pane.width - 17);
+  await right.hover();
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(
+    () =>
+      document.querySelector("[data-transcript-scroller]").scrollTop === 100,
+    null,
+    { timeout: 2000 },
+  );
+  await page.mouse.down();
+  await page.mouse.move(box.x - 44, box.y + 40);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.deepEqual(await widths(), [750, 750]);
+  await scroller.evaluate((el) => el.remove());
+  await right.waitFor({ state: "detached", timeout: 2000 });
+  assert.equal(await left.count(), 0);
+  assert.deepEqual(errors, []);
 });

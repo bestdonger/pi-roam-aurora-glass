@@ -6,7 +6,7 @@ Aurora Glass adds translucent panels and a moving aurora to Pi Roam in light and
 
 [简体中文](README.zh-CN.md) · [Live preview](https://bestdonger.github.io/pi-roam-aurora-glass/) · [Releases](https://github.com/bestdonger/pi-roam-aurora-glass/releases)
 
-[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.3.1-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
+[![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.0-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
 
 The live preview and gallery show dark mode with a fictional session.
 
@@ -21,7 +21,7 @@ Aurora Glass targets Pi Roam `^1.10.0` and applies to the owner's web interface.
 If another source provides `bestdonger.aurora-glass`, remove that source in **Plugins** first. Keep the saved data. Then run this command on the machine running Pi Roam.
 
 ```sh
-pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.3.1
+pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.4.0
 ```
 
 **Migration and rollback**
@@ -43,6 +43,8 @@ In Pi Roam, open **Preferences → Appearance → Theme** and choose **Light**, 
 Open the command palette with **⌘K** or **Ctrl+K**, search for `Aurora Glass`, and choose **Aurora Glass settings**. The panel supports English and Simplified Chinese. Changes appear immediately and save automatically. Press **Esc** to close the panel.
 
 Press **⌘⇧G** or **Ctrl+Shift+G** to switch between Aurora Glass and Pi Roam's own appearance. Toggling the plugin keeps your Pi Roam theme preference.
+
+Drag the midpoint of either edge of the chat column to resize messages and the composer together. Double-click an edge to reset. You can also Tab to an edge, use the arrow keys to resize and press Enter to reset. Sessions on the same site and browser profile share the width. Below 688px the column fits the available space automatically.
 
 ![Pi Roam with the theme off and on](assets/screenshots/compare.webp)
 
