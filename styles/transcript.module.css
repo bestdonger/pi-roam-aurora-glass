@@ -177,11 +177,10 @@
     position: absolute;
     z-index: 2;
     inset-block: 0;
-    margin-block: auto;
-    height: min(100%, 144px);
+    overflow: hidden;
     width: 14px;
     --edge: max(17px, (100% - var(--aurora-column)) / 2 - 7px);
-    cursor: ew-resize;
+    cursor: col-resize;
     touch-action: pan-y;
     user-select: none;
     &[data-aurora-resize="left"] {
@@ -190,12 +189,45 @@
     &[data-aurora-resize="right"] {
       right: var(--edge);
     }
-    &:is(:hover, :focus-visible, [data-dragging])::before {
+    &::before {
       content: "";
       position: absolute;
-      inset: 6px 6px;
+      pointer-events: none;
+      left: 6px;
+      top: clamp(0px, var(--grip-y, 50%) - 36px, 100% - 72px);
+      width: 2px;
+      height: min(72px, 100%);
       border-radius: 2px;
-      background: var(--aurora-accent, currentColor);
+      background: linear-gradient(
+        transparent,
+        currentColor 28px 44px,
+        transparent
+      );
+      color: var(--aurora-muted);
+      opacity: 0;
+      transition: opacity min(120ms, var(--aurora-duration)) ease-out;
+    }
+    &:focus-visible::before {
+      opacity: 1;
+      color: var(--aurora-accent);
+    }
+    @media (hover: hover) {
+      &:hover::before {
+        opacity: 0.85;
+      }
+    }
+    &[data-dragging]::before,
+    &[data-mirrored]::before {
+      color: var(--aurora-accent);
+      opacity: 1;
+    }
+    &[data-mirrored]::before {
+      opacity: 0.55;
+    }
+    @media (forced-colors: active) {
+      &::before {
+        background: Highlight;
+      }
     }
   }
 }

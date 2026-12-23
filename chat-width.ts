@@ -99,6 +99,10 @@ export function enableChatWidth(chinese: boolean) {
         if (e.detail === 0) save(0);
       };
       handle.ondblclick = () => save(0);
+      handle.addEventListener("pointermove", (e) => {
+        if (!cancelDrag && e.pointerType !== "touch")
+          handle.style.setProperty("--grip-y", `${e.offsetY}px`);
+      });
       handle.onpointerdown = (e) => {
         if (e.button !== 0 || !e.isPrimary || cancelDrag) return;
         const start = width();
@@ -106,7 +110,15 @@ export function enableChatWidth(chinese: boolean) {
         const max = host.clientWidth - 48;
         handle.setPointerCapture(e.pointerId);
         handle.toggleAttribute("data-dragging", true);
-        let next = 0,
+        const opposite = handles.find((other) => other !== handle)!;
+        opposite.toggleAttribute("data-mirrored", true);
+        const align = (y: number) => {
+          for (const grip of handles)
+            grip.style.setProperty("--grip-y", `${y}px`);
+        };
+        align(e.offsetY);
+        let y = e.offsetY,
+          next = 0,
           frame = 0;
         cancelDrag = () => {
           cancelAnimationFrame(frame);
@@ -115,6 +127,7 @@ export function enableChatWidth(chinese: boolean) {
             handle.onlostpointercapture =
               null;
           handle.removeAttribute("data-dragging");
+          opposite.removeAttribute("data-mirrored");
           if (handle.hasPointerCapture(e.pointerId))
             handle.releasePointerCapture(e.pointerId);
           cancelDrag = undefined;
@@ -122,12 +135,14 @@ export function enableChatWidth(chinese: boolean) {
         };
         handle.onpointermove = (move) => {
           if (move.pointerId !== e.pointerId) return;
+          y = move.offsetY;
           const delta = move.clientX - e.clientX;
           if (!next && Math.abs(delta) < 2) return;
           next = clamp(start + direction * 2 * delta, max);
           if (!frame)
             frame = requestAnimationFrame(() => {
               frame = 0;
+              align(y);
               render(next);
             });
         };

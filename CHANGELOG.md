@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.1]
+
+- Resize the chat from anywhere along either edge. A short, tapered indicator follows the pointer and both sides light up as you drag. The handles fade away when you leave and respect reduced motion.
+- Keep the preview handles inside the conversation pane.
+
 ## [1.4.0]
 
 - Drag either edge of the chat column to resize messages and the composer together. Double-click to reset. The width follows you across sessions in the same browser and adapts when you open another panel.
@@ -42,6 +47,7 @@ Install Aurora Glass from the GitHub release tag. The public plugin ID is `bestd
 
 Note your preferences and disable `local.aurora-glass` before [installing the public version](README.md#install). If the public plugin has no saved preferences, it copies the old settings from the same browser profile and origin without deleting them. Running both copies can cause conflicting styles and shortcuts.
 
+[1.4.1]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.4.1
 [1.4.0]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.4.0
 [1.3.1]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.3.1
 [1.3.0]: https://github.com/bestdonger/pi-roam-aurora-glass/releases/tag/v1.3.0

@@ -394,6 +394,13 @@ b {
 em {
   color: var(--red);
 }
+article {
+  position: relative;
+  container-type: inline-size;
+}
+[data-coding-app] article [data-aurora-resize] {
+  inset-block: 50px 150px;
+}
 [data-transcript-scroller] {
   overflow: auto;
   flex: 1;

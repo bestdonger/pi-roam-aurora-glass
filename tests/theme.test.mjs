@@ -776,6 +776,29 @@ test("chat width follows both handles, survives remount and resets", async (t) =
   }
   await left.waitFor({ timeout: 2000 });
   assert.deepEqual(await widths(), [992, 992]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const grip = (handle) =>
+    handle.evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return [style.opacity, style.top, style.height, style.transitionDuration];
+    });
+  assert.equal((await grip(right))[0], "0");
+  const start = await right.boundingBox();
+  await page.mouse.move(start.x + 7, start.y + 66);
+  assert.deepEqual(await grip(right), ["0.85", "30px", "72px", "0s"]);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 13, start.y + 150);
+  await page.waitForFunction(
+    () => document.querySelector("[data-selectable]").offsetWidth === 952,
+    null,
+    { timeout: 2000 },
+  );
+  assert.deepEqual(await grip(right), ["1", "114px", "72px", "0s"]);
+  assert.deepEqual(await grip(left), ["0.55", "114px", "72px", "0s"]);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal((await grip(left))[0], "0");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await drag(left, 76);
   assert.deepEqual(await widths(), [840, 840]);
   const toggle = () =>
