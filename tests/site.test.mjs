@@ -29,16 +29,17 @@ test("interactive gallery works offline at phone, zoomed and desktop sizes", asy
         .evaluate((el) => el.getBoundingClientRect().right <= innerWidth),
     );
   }
-  const count = () => page.locator("canvas").count();
+  const themed = () => page.locator("html[data-aurora-scheme]").count();
   await page.click("#native");
-  assert.equal(await count(), 0);
+  assert.equal(await themed(), 0);
   await page.click("#theme");
-  assert.equal(await count(), 1);
+  assert.equal(await themed(), 1);
   for (const b of await page.locator("#skies button").all()) {
     await b.click();
+    assert.equal(await page.locator("canvas").count(), 0);
     assert.equal(
-      await count(),
-      (await b.getAttribute("data-sky")) === "Pure Dark" ? 0 : 1,
+      await page.locator("html[data-aurora-pure]").count(),
+      (await b.getAttribute("data-sky")) === "Pure Dark" ? 1 : 0,
     );
   }
   await page.click("#reset");

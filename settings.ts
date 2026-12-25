@@ -1,32 +1,22 @@
 import { accents, skyAccents, readable, skies } from "./presets.ts";
 
-export const speeds = { 慢速: 42, 标准: 21, 快速: 12 };
-export const effects = { 关闭: 0, 轻柔: 120, 标准: 180 };
-export const modes = ["自动", "高质量", "节能"] as const;
+export const maxBlur = 16;
 export type Options = {
   on: boolean;
   depth: number;
-  motion: boolean;
   blur: number;
   brightness: number;
   accent: string;
   autoAccent?: boolean;
   sky: keyof typeof skies;
-  speed: keyof typeof speeds;
-  effects: keyof typeof effects;
-  mode: (typeof modes)[number];
 };
 export const defaults: Options = {
   on: true,
   depth: 28,
-  motion: false,
   blur: 5,
   brightness: 72,
   accent: accents.极光青,
   sky: "Aurora",
-  speed: "标准",
-  effects: "关闭",
-  mode: "自动",
 };
 export const lightDefaults: Options = {
   ...defaults,
@@ -63,9 +53,9 @@ function validate(
   };
   range("depth", 20, 90);
   range("blur", 0, 40);
+  if (valid.blur !== undefined) valid.blur = Math.min(valid.blur, maxBlur);
   range("brightness", 0, 100);
   if (typeof v.on === "boolean") valid.on = v.on;
-  if (typeof v.motion === "boolean") valid.motion = v.motion;
   if (typeof v.accent === "string" && readable(v.accent, scheme))
     valid.accent = v.accent.toUpperCase();
   if (scheme === "light") {
@@ -74,29 +64,12 @@ function validate(
     else if (valid.accent) valid.autoAccent = valid.accent === "#007F73";
   }
   if (v.sky && Object.keys(skies).includes(v.sky)) valid.sky = v.sky;
-  if (v.speed && Object.keys(speeds).includes(v.speed)) valid.speed = v.speed;
-  if (v.effects && Object.keys(effects).includes(v.effects))
-    valid.effects = v.effects;
-  if (v.mode && modes.includes(v.mode)) valid.mode = v.mode;
   return valid;
 }
 
-function legacy(key: string): Options {
-  let raw = localStorage.getItem(key);
-  if (raw === null && key === "bestdonger.aurora-glass.appearance")
-    raw = localStorage.getItem("local.aurora-glass.appearance");
-  return { ...defaults, ...validate(parse(raw), "dark") };
-}
-
-function shared({ on, motion, speed, effects, mode }: Options) {
-  return { on, motion, speed, effects, mode };
-}
-
 export function visualDefaults(scheme: keyof Profiles) {
-  const { depth, blur, brightness, accent, sky } =
-    scheme === "light" ? lightDefaults : defaults;
-  const visual = { depth, blur, brightness, accent, sky };
-  return scheme === "light" ? { ...visual, autoAccent: true } : visual;
+  const { on, ...visual } = scheme === "light" ? lightDefaults : defaults;
+  return visual;
 }
 
 function resolveLight(light: Options) {
@@ -118,23 +91,36 @@ export function updateProfiles(
   return {
     ...profiles,
     [scheme]: next,
-    [other]: { ...profiles[other], ...shared(next) },
+    [other]: { ...profiles[other], on: next.on },
   };
 }
 
 function readProfiles(key: string) {
   const raw = localStorage.getItem(key + ".v2");
-  const stored = parse(raw);
-  const dark = raw === null ? legacy(key) : validate(stored?.dark, "dark");
+  let stored = parse(raw);
+  if (raw === null) {
+    let old = localStorage.getItem(key);
+    if (old === null && key === "bestdonger.aurora-glass.appearance")
+      old = localStorage.getItem("local.aurora-glass.appearance");
+    stored = { dark: parse(old) };
+  }
+  const dark = validate(stored?.dark, "dark");
   const light = validate(stored?.light, "light");
-  const common = shared({ ...defaults, ...light, ...dark });
+  const on = dark.on ?? light.on ?? defaults.on;
+  // Older profiles shared Eco across both appearances.
+  const mode = stored?.dark?.mode;
+  if (
+    (["节能", "自动", "高质量"].includes(mode) ? mode : stored?.light?.mode) ===
+    "节能"
+  )
+    dark.blur = light.blur = 0;
   return {
     raw,
     corrupt:
       raw !== null && !Object.keys(dark).length && !Object.keys(light).length,
     profiles: {
-      dark: { ...defaults, ...dark, ...common },
-      light: resolveLight({ ...lightDefaults, ...light, ...common }),
+      dark: { ...defaults, ...dark, on },
+      light: resolveLight({ ...lightDefaults, ...light, on }),
     },
   };
 }
@@ -218,10 +204,7 @@ export function profileStore(
         pending.light.accent = current.light.accent;
     }
     const other = scheme === "dark" ? "light" : "dark";
-    for (const name of Object.keys(shared(defaults))) {
-      if (Object.hasOwn(patch, name))
-        Object.assign(pending[other], { [name]: patch[name as keyof Options] });
-    }
+    if (patch.on !== undefined) pending[other].on = patch.on;
     publish(current, saved);
     if (waiting) return;
     waiting = true;

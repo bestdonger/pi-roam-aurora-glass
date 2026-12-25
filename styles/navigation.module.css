@@ -4,21 +4,35 @@
 /* A shared title row already has the tab band's glass underneath it. */
 .aurora [data-frame] > header[data-top-bar]:not([data-top-bar="row"]) {
   background: var(--aurora-glass);
-  backdrop-filter: var(--aurora-bar-filter);
+  backdrop-filter: none;
 }
-/* The compact sidebar otherwise repaints the title row and rail with opaque fills. */
-.aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed] {
-  border-image: none;
-  border-inline-end-color: var(--semantic-color-border-secondary);
-}
+/* The desktop splitter already paints the edge of the open sidebar. */
 .aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed],
-.aurora [data-coding-sidebar],
+.aurora [data-coding-sidebar] {
+  --aurora-rail-tint: light-dark(#e0ebf621, #20334e26);
+  background:
+    linear-gradient(var(--aurora-rail-tint), var(--aurora-rail-tint)),
+    var(--aurora-glass);
+  backdrop-filter: none;
+  border-image: none;
+  border-inline-end-color: transparent;
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+.aurora:root [data-coding-app] [data-coding-sidebar][data-collapsed] {
+  border-inline-end-color: var(--aurora-weak);
+}
+.aurora
+  :where([data-coding-sidebar])
+  :is([data-coding-session-time], [data-coding-archived-at]) {
+  color: var(--aurora-muted);
+}
 .aurora [data-pane-header],
 .aurora [data-pane-tabs],
 .aurora [data-coding-strip],
 .aurora div:has(> [data-pane-chips]) {
   background: var(--aurora-glass);
-  backdrop-filter: var(--aurora-frost);
+  backdrop-filter: none;
   box-shadow: inset -1px 0 light-dark(#294b691c, #d0eaff26);
 }
 .aurora [data-pane-header] > :first-child {
@@ -39,6 +53,9 @@
   [aria-current="page"]:not([data-coding-row], [data-coding-thing]) {
   background: var(--aurora-sheen), var(--aurora-selected);
   box-shadow: var(--aurora-edge);
+  & [data-coding-session-time] {
+    color: var(--aurora-text);
+  }
 }
 /* Keep the native fade masks and let the sky show through the edges. */
 .aurora [data-transcript-scroller] + div[aria-hidden="true"] {
@@ -51,18 +68,6 @@
   background-color: light-dark(#ffffffa6, #162840a6);
 }
 
-.aurora
-  :is(
-    [data-pane-header],
-    [data-pane-tabs],
-    [data-coding-strip],
-    div:has(> [data-pane-chips])
-  ) {
-  backdrop-filter: var(--aurora-bar-filter);
-}
 .aurora :is([data-pane-tab], [data-coding-chip], [data-pane-chip]):active {
   background-color: var(--aurora-pressed);
-}
-.aurora [data-coding-sidebar] {
-  font-size: 0.875rem;
 }

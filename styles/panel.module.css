@@ -29,7 +29,6 @@
   &[open] {
     display: flex;
     flex-direction: column;
-    animation: appear var(--aurora-duration, 0s) ease-out;
   }
   &::backdrop {
     background: light-dark(#1f304536, #02051952);
@@ -93,7 +92,6 @@
     border: 0;
     border-radius: var(--r8, 8px);
     padding: 5px 12px;
-    transition: background-color var(--aurora-duration, 0s);
   }
   & button:enabled:hover {
     background-color: light-dark(#24486512, #ffffff16);
@@ -171,7 +169,6 @@
     height: 16px;
     border-radius: 50%;
     background: white;
-    transition: transform var(--aurora-duration, 0s);
   }
   & input:checked {
     background: var(--accent);
@@ -244,24 +241,6 @@
   color: light-dark(#fff, #060b20);
   font-weight: bold;
 }
-.segment {
-  display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: light-dark(#2545640c, #06122a88);
-}
-.panel .segment button {
-  padding: 4px 10px;
-  font-size: 0.8125rem;
-}
-.panel .reduced {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .panel .reduced {
-    display: block;
-  }
-}
 @media (max-width: 430px) {
   .panel .row {
     flex-wrap: wrap;
@@ -269,17 +248,6 @@
   }
   .panel .swatches {
     gap: 5px;
-  }
-  .panel .segment button {
-    padding-inline: 7px;
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 .panel header a {

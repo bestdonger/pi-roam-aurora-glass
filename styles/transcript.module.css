@@ -4,16 +4,11 @@
   background: var(--aurora-sheen), var(--aurora-composer);
   border-color: light-dark(var(--aurora-line), #d0edff38);
   border-radius: var(--r18);
-  backdrop-filter: var(--aurora-frost);
+  backdrop-filter: none;
   box-shadow: var(--field-shadow);
   caret-color: var(--aurora-accent);
 }
-/* Keep WebKit's backdrop sampling away from the scrolling transcript edge.
-   The light field already has a near-opaque gradient. */
 @supports (-webkit-backdrop-filter: blur(1px)) {
-  .aurora[data-aurora-scheme="light"] [data-main-foot] [data-composer-field] {
-    backdrop-filter: none;
-  }
   /* Give WebKit an inline box for the native caret. The placeholder is
      absolutely positioned, and generated content stays out of the draft. */
   .aurora
@@ -210,7 +205,6 @@
       );
       color: var(--aurora-muted);
       opacity: 0;
-      transition: opacity min(120ms, var(--aurora-duration)) ease-out;
     }
     &:focus-visible::before {
       opacity: 1;
@@ -294,9 +288,6 @@
   background: var(--aurora-card);
   border-radius: var(--r14);
   box-shadow: 0 2px 6px #02051c18;
-  transition:
-    box-shadow var(--aurora-duration),
-    background-color var(--aurora-duration);
 
   &:where(:hover, :focus-within) {
     --semantic-color-border-secondary: var(--aurora-strong);
@@ -331,7 +322,6 @@
   --semantic-color-icon-secondary: var(--aurora-error);
   --semantic-color-text-negative: var(--aurora-error);
   --semantic-color-icon-negative: var(--aurora-error);
-  transition-property: box-shadow;
   --semantic-color-border-secondary: light-dark(#ae264148, #ffadb448);
   background: var(--aurora-error-bg);
   color: var(--aurora-error);

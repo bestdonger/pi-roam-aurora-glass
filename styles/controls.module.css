@@ -58,9 +58,6 @@
     [data-me-section]
   ) {
   border-radius: var(--r8);
-  transition:
-    background-color var(--aurora-duration) ease,
-    color var(--aurora-duration) ease;
 }
 .aurora
   :is(
@@ -109,15 +106,9 @@
 /* Elanor draws icon-button fills on ::before. Keep its disabled and danger rules intact. */
 .aurora [data-hierarchy][data-semantic]:not([data-composer-send]) {
   border-radius: var(--r8);
-  transition:
-    background-color var(--aurora-duration) ease,
-    color var(--aurora-duration) ease;
 }
 .aurora [data-icon-button][data-hierarchy]:not([data-composer-send])::before {
   border-radius: inherit;
-  transition:
-    background-color var(--aurora-duration) ease,
-    color var(--aurora-duration) ease;
 }
 .aurora
   [data-hierarchy][data-semantic="neutral"]:not(
@@ -361,7 +352,6 @@
 .aurora [data-command-menu] form:has(input[role="combobox"]),
 .aurora [data-providers-models] :has(> input[data-providers-search]) {
   border-block-end-color: var(--aurora-line);
-  transition: box-shadow var(--aurora-duration) ease;
   &:focus-within {
     box-shadow: inset 0 -2px
       color-mix(in srgb, var(--aurora-accent) 60%, transparent);

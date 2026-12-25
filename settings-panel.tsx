@@ -8,45 +8,13 @@ import {
 } from "./presets.ts";
 import {
   visualDefaults,
-  effects,
-  modes,
-  speeds,
+  maxBlur,
   type Options,
   type Profiles,
 } from "./settings.ts";
 import { en, zhCN, type Translate } from "./i18n.ts";
 import css from "./styles/panel.module.css";
 
-function Choice<T extends keyof typeof en>({
-  t,
-  label,
-  options,
-  current,
-  onPick,
-}: {
-  t: Translate;
-  label: string;
-  options: readonly T[];
-  current: T;
-  onPick: (v: T) => void;
-}) {
-  return (
-    <div className={css.row} role="group" aria-label={label}>
-      <span>{label}</span>
-      <div className={css.segment}>
-        {options.map((item) => (
-          <button
-            key={item}
-            aria-pressed={current === item}
-            onClick={() => onPick(item)}
-          >
-            {t(item)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 function Hex({
   scheme,
   t,
@@ -114,7 +82,7 @@ export function Panel({
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  const toggle = (name: "on" | "motion" | "autoAccent", label: string) => (
+  const toggle = (name: "on" | "autoAccent", label: string) => (
     <label className={css.row}>
       {label}
       <input
@@ -149,7 +117,6 @@ export function Panel({
       </output>
     </label>
   );
-  const low = v.mode === "节能";
   const light = scheme === "light";
   const palette = light ? lightAccents : accents;
   const pure = v.sky === "Pure Dark";
@@ -248,49 +215,10 @@ export function Panel({
             />
           </div>
           {slider("depth", t("depth"), 20, 90)}
-          <fieldset disabled={low}>
-            {slider("blur", t("blur"), 0, 40, "px")}
-          </fieldset>
+          {slider("blur", t("blur"), 0, maxBlur, "px")}
           <fieldset disabled={pure}>
             {slider("brightness", t("brightness"), 0, 100)}
           </fieldset>
-        </fieldset>
-        <fieldset disabled={!v.on}>
-          <legend>{t("performance")}</legend>
-          <fieldset disabled={pure || low}>
-            {toggle("motion", t("motion"))}
-            <fieldset disabled={!v.motion}>
-              <Choice
-                t={t}
-                label={t("speed")}
-                current={v.speed}
-                options={Object.keys(speeds) as Options["speed"][]}
-                onPick={(speed) => change({ speed })}
-              />
-            </fieldset>
-          </fieldset>
-          <Choice
-            t={t}
-            label={t("effects")}
-            current={v.effects}
-            options={Object.keys(effects) as Options["effects"][]}
-            onPick={(effects) => change({ effects })}
-          />
-          <Choice
-            t={t}
-            label={t("mode")}
-            current={v.mode}
-            options={modes}
-            onPick={(mode) => change({ mode })}
-          />
-          <small>
-            {low
-              ? t("ecoHint")
-              : v.mode === "自动"
-                ? t("autoHint")
-                : t("highHint")}
-          </small>
-          <small className={css.reduced}>{t("reduced")}</small>
         </fieldset>
       </main>
       <footer>

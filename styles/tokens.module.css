@@ -42,7 +42,6 @@
   --aurora-rim:
     inset 0 1px #e8fbff50, inset 1px 0 #eaffff24, 0 10px 32px #02051c44;
   --aurora-shadow: 0 18px 56px #01051b80;
-  --aurora-duration: var(--aurora-timing);
   --semantic-color-background-canvas: var(--aurora-base);
   --semantic-color-background-surface: #1c304a;
   --semantic-color-text-primary: var(--aurora-ink);
@@ -62,13 +61,6 @@
   --semantic-color-icon-negative: var(--aurora-error);
   --semantic-color-text-warning: var(--aurora-warning);
   --semantic-color-icon-warning: var(--aurora-warning);
-  --semantic-transition-movement-popup: var(--aurora-duration) ease-out;
-  --semantic-transition-fade-duration: var(--aurora-duration);
-  --semantic-transition-fade-content-duration: var(--aurora-duration);
-  --semantic-transition-fade: var(--aurora-duration) ease-out;
-  --semantic-transition-fade-content: var(--aurora-duration) ease-out;
-  --semantic-transition-feedback: var(--aurora-duration) ease-out;
-  --semantic-transition-feedback-duration: var(--aurora-duration);
 }
 /* Keep text darker than the accent fill on translucent light surfaces. */
 .aurora.light:root {
@@ -151,12 +143,14 @@
 }
 .aurora.light body {
   background:
+    var(--aurora-lights),
     radial-gradient(
-      ellipse 64% 48% at 18% 101%,
-      color-mix(in srgb, var(--aurora-left) 44%, white),
+      ellipse 54% 46% at 10% 101%,
+      color-mix(in srgb, var(--aurora-left) 32%, white),
       transparent
     ),
-    linear-gradient(#ffffff52, #ffffff52), var(--aurora-backdrop);
+    radial-gradient(ellipse at 55% 50%, #f7f9fdbc 12%, #ffffff52 76%),
+    var(--aurora-backdrop);
 }
 .aurora[data-aurora-pure] body {
   background: var(--aurora-base);
@@ -169,30 +163,80 @@
   --semantic-color-background-fill-secondary-positive: #e1f6ea;
   --semantic-color-background-fill-secondary-negative: #ffe9ed;
 }
-.aurora.eco:root {
-  --aurora-sheen: none;
-  --aurora-edge: inset 0 0 0 1px var(--aurora-line);
-  --aurora-rim: inset 0 0 0 1px var(--aurora-line);
-  --aurora-shadow: 0 6px 12px light-dark(#1c365420, #01051b55);
-  --aurora-overlay: light-dark(#fff, #121e39);
-}
+/* Static edge glows leave the reading column clear. */
 .aurora body {
-  isolation: isolate;
-  background:
+  --aurora-lights:
     radial-gradient(
-      ellipse 65% 53% at 18% 101%,
+      ellipse 23% 30% at 0% 44%,
+      color-mix(
+        in srgb,
+        var(--aurora-glow) calc(28% * var(--aurora-brightness)),
+        transparent
+      ),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 31% 34% at 100% 58%,
+      color-mix(
+        in srgb,
+        var(--aurora-halo) calc(20% * var(--aurora-brightness)),
+        transparent
+      ),
+      transparent
+    );
+  background:
+    var(--aurora-lights),
+    radial-gradient(
+      ellipse 55% 49% at 10% 101%,
       color-mix(in srgb, var(--aurora-left) 35%, #365878),
       transparent
     ),
     radial-gradient(
-      ellipse at 3% 42%,
-      color-mix(in srgb, var(--aurora-left) 58%, #24496a),
-      transparent 60%
+      ellipse 49% 65% at 0% 42%,
+      color-mix(in srgb, var(--aurora-left) 42%, #284462),
+      transparent
     ),
     radial-gradient(
-      ellipse at 90% 62%,
-      color-mix(in srgb, var(--aurora-right) 58%, #34496b),
-      transparent 60%
+      ellipse 43% 65% at 100% 62%,
+      color-mix(in srgb, var(--aurora-right) 42%, #34496b),
+      transparent
     ),
     var(--aurora-base);
+}
+
+/* Keep native scrollbars in high contrast. */
+@media (forced-colors: none) {
+  .aurora
+    :is(
+      [data-transcript-scroller],
+      [data-coding-rail-scroll],
+      [data-pane-body],
+      [data-command-menu],
+      [data-code-snippet],
+      [data-step-code],
+      [data-composer-field]
+    ) {
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--aurora-strong) transparent;
+      scrollbar-width: thin;
+    }
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--aurora-line);
+      border-radius: 99px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--aurora-strong);
+    }
+    &::-webkit-scrollbar-thumb:active {
+      background: var(--aurora-accent);
+    }
+  }
 }

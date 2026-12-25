@@ -9,9 +9,9 @@ import {
   useMessages,
   type Command,
 } from "@earendil-works/pi-roam/v1/web";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { aurora } from "./plugin.ts";
-import { activate, paint, preview } from "./appearance.ts";
+import { activate, preview } from "./appearance.ts";
 import { en, zhCN } from "./i18n.ts";
 import { themeSnapshot, watchTheme } from "./scheme.ts";
 import { profileStore, type Options } from "./settings.ts";
@@ -49,7 +49,6 @@ function Hold() {
   );
   const [profiles, set] = useState(store.current);
   const value = profiles[scheme];
-  const canvas = useRef<HTMLCanvasElement | null>(null);
   const [open, show] = useState(false);
   const [saved, report] = useState(true);
   const active = owner && value.on;
@@ -74,14 +73,6 @@ function Hold() {
     () => (active ? activate(chinese) : undefined),
     [active, chinese],
   );
-  useLayoutEffect(() => {
-    if (!active || value.sky === "Pure Dark") {
-      canvas.current = null;
-      return;
-    }
-    canvas.current ??= document.createElement("canvas");
-    return paint(value.sky, scheme, canvas.current);
-  }, [active, value.sky, scheme]);
   useLayoutEffect(
     () => (active ? preview(value, scheme) : undefined),
     [active, value, scheme],

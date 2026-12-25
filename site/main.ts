@@ -1,5 +1,5 @@
 import "./site.css";
-import { activate, paint, preview as apply } from "../appearance.ts";
+import { activate, preview as apply } from "../appearance.ts";
 import { accents, skies } from "../presets.ts";
 import { defaults, type Options } from "../settings.ts";
 
@@ -20,17 +20,12 @@ let zh =
 const options = { ...defaults };
 let deactivate: ReturnType<typeof activate> | undefined;
 let clear: ReturnType<typeof apply> | undefined;
-let removeSky: ReturnType<typeof paint>;
 
 function preview(patch: Partial<Options> = {}) {
-  const repaint =
-    !deactivate || (patch.sky !== undefined && options.sky !== patch.sky);
   Object.assign(options, patch);
-  if (repaint || !options.on) removeSky?.();
   if (options.on) {
     deactivate ??= activate();
     clear = apply(options);
-    if (repaint) removeSky = paint(options.sky);
   } else {
     clear?.();
     deactivate?.();
@@ -47,12 +42,10 @@ function preview(patch: Partial<Options> = {}) {
       String(el.dataset.color === options.accent),
     ),
   );
-  for (const k of ["blur", "depth"] as const) {
+  for (const k of ["depth", "brightness"] as const) {
     get<HTMLInputElement>("#" + k).value = String(options[k]);
-    get(`output[for=${k}]`).textContent =
-      options[k] + (k === "blur" ? "px" : "%");
+    get(`output[for=${k}]`).textContent = options[k] + "%";
   }
-  get<HTMLInputElement>("#motion").checked = options.motion;
 }
 Object.assign(window, { preview });
 
@@ -77,12 +70,10 @@ Object.entries(accents).forEach(([name, color], i) => {
 get("#theme").onclick = () => preview({ on: true });
 get("#native").onclick = () => preview({ on: false });
 get("#reset").onclick = () => preview(defaults);
-for (const k of ["blur", "depth"] as const) {
+for (const k of ["depth", "brightness"] as const) {
   const input = get<HTMLInputElement>("#" + k);
   input.oninput = () => preview({ on: true, [k]: input.valueAsNumber });
 }
-const motion = get<HTMLInputElement>("#motion");
-motion.onchange = () => preview({ on: true, motion: motion.checked });
 function translate() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   each("[data-zh]", (el) => {

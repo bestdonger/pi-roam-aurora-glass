@@ -18,7 +18,7 @@ import {
 } from "../settings.ts";
 
 const key = "bestdonger.aurora-glass.appearance";
-test("migration preserves the rollback key, isolates visuals and shares performance", (t) => {
+test("migration preserves the rollback key, isolates visuals and shares only the enable switch", (t) => {
   const old = { ...defaults, sky: "Forest", depth: 55, mode: "节能" };
   const data = new Map([[key, JSON.stringify(old)]]);
   const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
@@ -34,24 +34,27 @@ test("migration preserves the rollback key, isolates visuals and shares performa
     else delete globalThis.localStorage;
   });
   const profiles = loadProfiles(key, true);
-  assert.deepEqual(profiles.dark, old);
-  assert.deepEqual(profiles.light, { ...lightDefaults, mode: old.mode });
+  assert.deepEqual(profiles.dark, {
+    ...defaults,
+    sky: "Forest",
+    depth: 55,
+    blur: 0,
+  });
+  assert.deepEqual(profiles.light, { ...lightDefaults, blur: 0 });
   assert.deepEqual(JSON.parse(data.get(key + ".v2")), profiles);
   const edit = updateProfiles(profiles, "light", {
     depth: 76,
     sky: "Nebula",
-    mode: "高质量",
-    motion: false,
+    on: false,
   });
   data.set(key + ".v2", JSON.stringify(edit));
   assert.deepEqual(loadProfiles(key), edit);
-  assert.deepEqual(edit.dark, { ...old, mode: "高质量", motion: false });
+  assert.deepEqual(edit.dark, { ...profiles.dark, on: false });
   const reset = updateProfiles(edit, "light", visualDefaults("light"));
   assert.deepEqual(reset.dark, edit.dark);
   assert.deepEqual(reset.light, {
     ...lightDefaults,
-    mode: "高质量",
-    motion: false,
+    on: false,
   });
   assert.equal(data.get(key), JSON.stringify(old));
   for (const color of Object.values(lightAccents))
@@ -166,11 +169,8 @@ test("only standalone top bars paint a glass layer", async (t) => {
   }
 });
 
-test("native theme, OS changes, reuse, toggle and storage sync", async (t) => {
+test("native theme, OS changes, toggle and storage sync", async (t) => {
   const { page, root, wait, errors } = await mountHold(t);
-  await page.evaluate(
-    () => (window.initial = document.querySelector("canvas")),
-  );
   await page.emulateMedia({ colorScheme: "dark" });
   await wait("dark");
   assert.deepEqual(await page.evaluate(() => window.cached), {
@@ -178,14 +178,9 @@ test("native theme, OS changes, reuse, toggle and storage sync", async (t) => {
     background: 0x0b1229,
   });
   assert.equal(await root.getAttribute("data-color-scheme"), null);
-  assert.ok(
-    await page.evaluate(
-      () => window.initial === document.querySelector("canvas"),
-    ),
-  );
   await root.evaluate((el) => (el.dataset.colorScheme = "light"));
   await wait("light");
-  // Cancel before the first snapshot is ready, while still in the same task.
+  // Rapid changes within the same task must settle on the last choice.
   await root.evaluate(async (el) => {
     el.dataset.colorScheme = "dark";
     await Promise.resolve();
@@ -220,10 +215,7 @@ test("native theme, OS changes, reuse, toggle and storage sync", async (t) => {
         { left, right, pure: sky === "Pure Dark" },
         { timeout: 2000 },
       );
-      assert.equal(
-        await page.locator("canvas").count(),
-        sky === "Pure Dark" ? 0 : 1,
-      );
+      assert.equal(await page.locator("canvas").count(), 0);
     }
   }
   await root.evaluate((el) => delete el.dataset.colorScheme);
@@ -303,18 +295,18 @@ test("light panel validates and resets only the active look", async (t) => {
   assert.equal((await profiles()).light.accent, "#123ABC");
   await pick("Forest");
   assert.equal(await hex.inputValue(), "#123ABC");
-  await pick("Gentle");
+
   await pick("Reset look");
   assert.deepEqual(await profiles(), {
-    light: { ...lightDefaults, effects: "轻柔" },
-    dark: { ...defaults, effects: "轻柔" },
+    light: lightDefaults,
+    dark: defaults,
   });
   assert.ok(await follow.isChecked());
   assert.equal(await hex.inputValue(), lightDefaults.accent);
   assert.deepEqual(errors, []);
 });
 
-test("native view transitions capture complete old and new palettes and respect motion preferences", async (t) => {
+test("palette switches immediately with no animation or view snapshots", async (t) => {
   const { page, root, wait, errors } = await mountHold(t);
   await page.evaluate(() => {
     const colors = (selector) => {
@@ -326,27 +318,8 @@ test("native view transitions capture complete old and new palettes and respect 
       code: colors("code"),
       send: colors("[data-composer-send]"),
     });
-    window.captures = [];
-    const start = document.startViewTransition.bind(document);
-    document.startViewTransition = (update) => {
-      const capture = {};
-      window.captures.push(capture);
-      const transition = start(() => {
-        capture.old = window.palette();
-        return update();
-      });
-      window.done = transition.ready.then(() => {
-        capture.next = window.palette();
-        capture.durations = ["old", "new"].map(
-          (side) =>
-            getComputedStyle(
-              document.documentElement,
-              `::view-transition-${side}(root)`,
-            ).animationDuration,
-        );
-        return transition.finished;
-      });
-      return transition;
+    document.startViewTransition = () => {
+      throw Error("unexpected snapshot");
     };
   });
   const avatar = await page.evaluate(() => window.palette().avatar);
@@ -362,37 +335,9 @@ test("native view transitions capture complete old and new palettes and respect 
       send: ["rgb(6, 11, 32)", "rgb(150, 255, 236)"],
     },
   };
-  for (const [scheme, effects, mode, reducedMotion, ms] of [
-    ["dark", "标准", "自动", "no-preference", 250],
-    ["light", "轻柔", "自动", "no-preference", 150],
-    ["dark", "标准", "节能", "no-preference", 0],
-    ["light", "标准", "自动", "reduce", 0],
-    ["dark", "关闭", "自动", "no-preference", 0],
-  ]) {
-    await page.emulateMedia({ reducedMotion });
-    await page.evaluate(
-      ({ key, effects, mode }) => {
-        const profiles = JSON.parse(localStorage.getItem(key));
-        Object.assign(profiles.dark, { effects, mode });
-        localStorage.setItem(key, JSON.stringify(profiles));
-        window.dispatchEvent(new StorageEvent("storage", { key }));
-      },
-      { key: key + ".v2", effects, mode },
-    );
-    await page.waitForFunction(
-      (ms) =>
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--aurora-theme-duration",
-        ) === `${ms}ms`,
-      reducedMotion === "reduce" ? 250 : ms,
-      { timeout: 2000 },
-    );
+  for (const scheme of ["dark", "light", "dark"]) {
     await root.evaluate((el, s) => (el.dataset.colorScheme = s), scheme);
     await wait(scheme);
-    const captures = await page.evaluate(async () => {
-      await window.done;
-      return window.captures.splice(0);
-    });
     const settled = await page.evaluate(() => window.palette());
     if (!palettes.dark.avatar) {
       palettes.dark.avatar = settled.avatar;
@@ -402,22 +347,6 @@ test("native view transitions capture complete old and new palettes and respect 
       await page.evaluate(() => window.cached),
       await page.evaluate(() => window.readTerminal()),
     );
-    const duration = `${ms / 1000}s`;
-    assert.deepEqual(
-      captures,
-      ms
-        ? [
-            {
-              old: palettes[scheme === "light" ? "dark" : "light"],
-              next: palettes[scheme],
-              durations: [duration, duration],
-            },
-          ]
-        : [],
-    );
-    await page
-      .locator("html[data-aurora-transition]")
-      .waitFor({ state: "detached", timeout: 2000 });
     assert.deepEqual(
       await page.evaluate(() => window.palette()),
       palettes[scheme],
@@ -514,74 +443,64 @@ test("a failed backup preserves both the original bytes and edits in the panel",
   );
 });
 
-test("Light presets paint distinct textures, freeze at low power and leave Pure white", async (t) => {
-  const { page } = await mountHold(t);
-  const animations = new Set(),
-    textures = new Set();
-  for (const sky of Object.keys(skies)) {
-    for (const mode of ["自动", "节能"]) {
-      const eco = mode === "节能";
-      await page.evaluate(
-        ({ key, sky, mode }) => {
-          const profiles = JSON.parse(localStorage.getItem(key));
-          for (const profile of Object.values(profiles))
-            Object.assign(profile, { mode, brightness: 25, motion: true });
-          profiles.light.sky = sky;
-          localStorage.setItem(key, JSON.stringify(profiles));
-          dispatchEvent(new StorageEvent("storage", { key }));
-        },
-        { key: key + ".v2", sky, mode },
-      );
-      await page.waitForFunction(
-        ({ sky, eco }) => {
-          const root = document.documentElement;
-          return (
-            root.style.getPropertyValue("--aurora-play") ===
-              (eco ? "paused" : "running") &&
-            (sky === "Pure Dark"
-              ? root.hasAttribute("data-aurora-pure")
-              : document.querySelector("canvas")?.dataset.lightSky === sky)
-          );
-        },
-        { sky, eco },
-        { timeout: 2000 },
-      );
-      if (sky === "Pure Dark") {
-        assert.equal(await page.locator("canvas").count(), 0);
-        assert.deepEqual(
-          await page.evaluate(() => {
-            const s = getComputedStyle(document.body);
-            return [s.backgroundColor, s.backgroundImage];
-          }),
-          ["rgb(255, 255, 255)", "none"],
+test("static presets remain distinct and Pure skips all background layers", async (t) => {
+  const { page, root, wait } = await mountHold(t);
+  for (const scheme of ["light", "dark"]) {
+    await root.evaluate((el, s) => (el.dataset.colorScheme = s), scheme);
+    await wait(scheme);
+    const textures = new Set();
+    for (const sky of Object.keys(skies)) {
+      const colors = [];
+      for (const brightness of [0, 100]) {
+        await page.evaluate(
+          ({ key, sky, brightness, scheme }) => {
+            const profiles = JSON.parse(localStorage.getItem(key));
+            Object.assign(profiles[scheme], {
+              sky,
+              brightness,
+              motion: true,
+              mode: "高质量",
+            });
+            localStorage.setItem(key, JSON.stringify(profiles));
+            dispatchEvent(new StorageEvent("storage", { key }));
+          },
+          { key: key + ".v2", sky, brightness, scheme },
         );
-        continue;
+        await page.waitForFunction(
+          (n) =>
+            document.documentElement.style.getPropertyValue(
+              "--aurora-brightness",
+            ) === String(n / 100),
+          brightness,
+          { timeout: 2000 },
+        );
+        const result = await page.evaluate(() => {
+          const style = getComputedStyle(document.body);
+          return [
+            style.backgroundImage,
+            style.backgroundColor,
+            style.filter,
+            document.getAnimations().length,
+          ];
+        });
+        assert.deepEqual(result.slice(2), ["none", 0]);
+        if (sky === "Pure Dark")
+          assert.deepEqual(result.slice(0, 2), [
+            "none",
+            scheme === "light" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)",
+          ]);
+        else {
+          assert.match(result[0], /radial-gradient/);
+          colors.push(result[0]);
+        }
       }
-      const result = await page.locator("canvas").evaluate((canvas) => {
-        const style = getComputedStyle(canvas),
-          sample = document.createElement("canvas");
-        sample.width = sample.height = 8;
-        const ctx = sample.getContext("2d");
-        ctx.drawImage(canvas, 0, 0, 8, 8);
-        return {
-          pixels: Array.from(ctx.getImageData(0, 0, 8, 8).data),
-          name: style.animationName,
-          play: style.animationPlayState,
-          opacity: style.opacity,
-          backdrop: getComputedStyle(document.body).backgroundImage,
-        };
-      });
-      assert.match(result.backdrop, /gradient/);
-      assert.ok(result.pixels.some((x, i) => i % 4 === 3 && x > 100));
-      assert.equal(result.opacity, "0.25");
-      assert.notEqual(result.name, "none");
-      assert.equal(result.play, eco ? "paused" : "running");
-      animations.add(result.name);
-      textures.add(result.pixels.join());
+      if (colors.length) {
+        assert.notEqual(colors[0], colors[1]);
+        textures.add(colors[1]);
+      }
     }
+    assert.equal(textures.size, 5);
   }
-  assert.equal(animations.size, 5);
-  assert.equal(textures.size, 5);
 });
 
 test("Light transcript text clears AA on composited glass at the default and maximum brightness", async (t) => {
@@ -603,7 +522,6 @@ test("Light transcript text clears AA on composited glass at the default and max
           const profiles = JSON.parse(localStorage.getItem(key));
           profiles.light.sky = sky;
           profiles.light.brightness = brightness;
-          profiles.light.motion = profiles.dark.motion = false;
           localStorage.setItem(key, JSON.stringify(profiles));
           dispatchEvent(new StorageEvent("storage", { key }));
         },
@@ -614,10 +532,9 @@ test("Light transcript text clears AA on composited glass at the default and max
           document.documentElement.style.getPropertyValue(
             "--aurora-brightness",
           ) === String(brightness / 100) &&
-          (sky === "Pure Dark"
-            ? document.documentElement.hasAttribute("data-aurora-pure")
-            : document.querySelector("canvas")?.dataset.lightSky === sky),
-        { sky, brightness },
+          document.documentElement.style.getPropertyValue("--aurora-left") ===
+            sky,
+        { sky: lightSkies[sky][0], brightness },
         { timeout: 2000 },
       );
       const ratio = await page.evaluate(
@@ -861,7 +778,7 @@ test("chat width follows both handles, survives remount and resets", async (t) =
   assert.deepEqual(errors, []);
 });
 
-test("static highlights stay on controls and respect Eco in both schemes", async (t) => {
+test("both schemes restrict blur to overlays and keep keyboard focus visible", async (t) => {
   const { page, root, wait } = await mountHold(t);
   await page.evaluate(() => {
     document.body.insertAdjacentHTML(
@@ -877,25 +794,22 @@ test("static highlights stay on controls and respect Eco in both schemes", async
       scheme,
     );
     await wait(scheme);
-    for (const mode of ["自动", "节能"]) {
+    for (const blur of [0, 16]) {
       await page.evaluate(
-        ({ key, mode }) => {
+        ({ key, blur }) => {
           const profiles = JSON.parse(localStorage.getItem(key));
-          profiles.dark.mode = profiles.light.mode = mode;
+          profiles.dark.blur = profiles.light.blur = blur;
           localStorage.setItem(key, JSON.stringify(profiles));
           dispatchEvent(new StorageEvent("storage", { key }));
         },
-        { key: key + ".v2", mode },
+        { key: key + ".v2", blur },
       );
-      const eco = mode === "节能";
+      const expected = blur ? `blur(${blur}px)` : "none";
       await page.waitForFunction(
-        (eco) =>
-          (getComputedStyle(document.documentElement)
-            .getPropertyValue("--aurora-frost")
-            .trim() ===
-            "none") ===
-          eco,
-        eco,
+        (f) =>
+          getComputedStyle(document.querySelector('[role="menu"]'))
+            .backdropFilter === f,
+        expected,
         { timeout: 2000 },
       );
       const style = (selector, prop) =>
@@ -911,19 +825,16 @@ test("static highlights stay on controls and respect Eco in both schemes", async
           (await style(selector, "backgroundImage")).includes(
             "radial-gradient",
           ),
-          !eco,
+          true,
         );
         assert.equal(await style(selector, "animationName"), "none");
       }
-      for (const selector of ["[data-coding-sidebar]", '[role="menu"]'])
-        assert.equal(
-          (await style(selector, "backdropFilter")).includes("blur("),
-          !eco,
-        );
-      assert.equal(
-        await style("[data-coding-session]", "backdropFilter"),
-        "none",
-      );
+      for (const selector of [
+        "[data-coding-sidebar]",
+        "[data-composer-field]",
+        "[data-coding-session]",
+      ])
+        assert.equal(await style(selector, "backdropFilter"), "none");
       const idle = await style("[data-composer-field]", "boxShadow");
       await page.locator("[data-composer-field] input").focus();
       assert.notEqual(await style("[data-composer-field]", "boxShadow"), idle);

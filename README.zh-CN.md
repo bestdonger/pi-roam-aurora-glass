@@ -1,6 +1,6 @@
 # Aurora Glass 极光玻璃主题
 
-Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和极光背景，可按需开启动画。选择**纯色（Pure）**可隐藏极光，保留玻璃效果。
+Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和静态极光背景。选择**纯色（Pure）**可隐藏极光，保留玻璃效果。
 
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
@@ -9,8 +9,6 @@ Aurora Glass 为 Pi Roam 的浅色和深色界面添加半透明玻璃面板和�
 [![Check](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml/badge.svg)](https://github.com/bestdonger/pi-roam-aurora-glass/actions/workflows/check.yml) [![MIT](https://img.shields.io/badge/license-MIT-96FFEC)](LICENSE) ![Version](https://img.shields.io/badge/version-1.4.1-A5A1FF) ![Pi Roam](https://img.shields.io/badge/Pi_Roam-1.10–1.11-83CFFA)
 
 在线预览和下方图集展示深色模式，使用虚构的示例会话。
-
-![极光在 Pi Roam 对话区和侧栏后方移动](assets/previews/aurora.gif)
 
 ## 安装
 
@@ -52,28 +50,19 @@ pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 
 设置面板只编辑当前生效的外观。浅色和深色分别保存下列参数，恢复默认值也只重置当前外观。
 
-浅色下，极光交织翡翠青与淡紫，午夜从靛蓝渐变到银灰，星云融合玫瑰粉和杏桃橙，冰川铺开斜向冰蓝光带，森林透出鼠尾草绿与金色柔光。纯色保持白底。调低亮度只会减弱光带，保留背景色。
+浅色下，极光交织翡翠青与淡紫，午夜从靛蓝渐变到银灰，星云融合玫瑰粉和杏桃橙，冰川铺开斜向冰蓝光带，森林透出鼠尾草绿与金色柔光。纯色保持白底。调低亮度只会减弱边缘光晕，保留背景色。
 
 升级时，旧版浅色默认值 `#007F73` 会自动跟随外观。若你曾手动选择同一颜色，请再选一次即可固定。其他自定义颜色继续保留。
 
 | 设置 | 调节建议 |
 | --- | --- |
-| 背景 | 六种预设都支持明暗外观。「纯色」使用浅色或深色底，不加载极光画布。 |
+| 背景 | 六种预设都支持明暗外观。「纯色」使用浅色或深色底，不显示极光。 |
 | 强调色 | 浅色默认跟随外观。选择预设色或输入 `#RRGGBB` 后，切换背景时保留手选颜色。深色默认 `#96FFEC`。 |
 | 面板深度 | 调高可减少背景透出，让文字更清晰。 |
-| 磨砂强度 | 调低可看清玻璃后的细节，设为零可关闭磨砂。 |
-| 极光亮度 | 光带影响阅读时可调低亮度。 |
+| 浮层磨砂 | 调节弹窗和菜单的背景模糊，范围为 0–16 px，设为 0 即关闭。 |
+| 极光亮度 | 背景光影响阅读时可调低亮度。 |
 
-两种外观共享动画和渲染设置。首次使用时默认选择「自动」，背景静止，交互动效关闭。可手动开启极光动画并调整速度。渲染模式中的「自动」控制磨砂效果，「高质量」增加导航栏磨砂，「节能」关闭磨砂并暂停极光。切到其他标签页或开启系统的「减少动态效果」时，极光动画会暂停。
-
-切换明暗主题时，「标准」过渡为 250 毫秒，「轻柔」为 150 毫秒。选择「节能」、关闭交互动效或在系统中开启「减少动态效果」时，主题立即切换。
-
-<details>
-<summary>查看实时调节效果</summary>
-
-![通过设置面板实时调整外观](assets/previews/settings.gif)
-
-</details>
+侧栏和输入框使用静态渐变与高光，只有浮层使用实时磨砂。升级后，旧版「节能」配置的浮层磨砂保持关闭，超过 16 px 的值会降至 16 px。旧版动画和渲染选项不再生效。
 
 ## 主题图集
 
@@ -86,10 +75,9 @@ pi-roam plugin install git:github.com/bestdonger/pi-roam-aurora-glass@v1.1.0
 | ![Forest](assets/screenshots/Forest.webp) | ![Pure](assets/screenshots/Pure-Dark.webp) |
 
 <details>
-<summary>查看强调色、设置面板、工具输出和窄窗口效果</summary>
+<summary>查看强调色、工具输出和窄窗口效果</summary>
 
 ![强调色选项](assets/screenshots/accents.webp)
-![设置面板](assets/screenshots/settings.webp)
 ![对话中的工具输出](assets/screenshots/tools.webp)
 ![窄窗口下的 Pi Roam](assets/screenshots/narrow.webp)
 

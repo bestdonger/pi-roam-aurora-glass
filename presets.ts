@@ -6,7 +6,7 @@ export const accents = {
   琥珀金: "#FFD28A",
 };
 
-// Two ambient glows, followed by the three bands painted onto the cached texture.
+// Two base colors and three swatch colors. The outer swatches light the edges.
 export const skies = {
   Aurora: ["#074b61", "#392370", "#77ffe9", "#519aff", "#b795ff"],
   Midnight: ["#0a2139", "#171c40", "#44769e", "#35559c", "#575595"],
@@ -34,7 +34,7 @@ export const skyAccents = {
   "Pure Dark": "#485466",
 } satisfies Record<keyof typeof skies, string>;
 
-// The picker and the page share a backdrop, even when the moving bands are dimmed.
+// The picker and the page share a backdrop, even when the edge lights are dimmed.
 export const lightPreviews = {
   Aurora: `radial-gradient(ellipse at 0% 28%, ${lightSkies.Aurora[0]}, transparent 60%), radial-gradient(ellipse at 94% 76%, ${lightSkies.Aurora[1]}, transparent 61%), #f1f7ff`,
   Midnight: `linear-gradient(168deg, ${lightSkies.Midnight[0]}, ${lightSkies.Midnight[1]} 52%, #f6f7fb 92%)`,

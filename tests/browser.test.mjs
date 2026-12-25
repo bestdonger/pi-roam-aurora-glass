@@ -11,14 +11,14 @@ test("theme lifecycle, presets, keyboard and compact layout", async (t) => {
       resolveDir: process.cwd(),
       contents: `
  import {createRoot} from 'react-dom/client';
- import {activate,paint,preview} from './appearance.ts';
+ import {activate,preview} from './appearance.ts';
  import {defaults} from './settings.ts';
  import {Panel} from './settings-panel.tsx';
  const root=createRoot(document.querySelector('main'));
- let remove,unpaint,clear,value=defaults;
+ let remove,clear,value=defaults;
  window.show=(patch={},locale='en')=>{
-   clear?.();unpaint?.();remove?.();value={...value,...patch};
-   if(value.on){remove=activate();unpaint=paint(value.sky);clear=preview(value)}
+   clear?.();remove?.();value={...value,...patch};
+   if(value.on){remove=activate();clear=preview(value)}
    root.render(<Panel locale={locale} value={value} saved change={p=>show(p,locale)} close={()=>root.render(null)}/>);
  };show();`,
     },
@@ -55,30 +55,25 @@ test("theme lifecycle, presets, keyboard and compact layout", async (t) => {
     "Pure Dark",
   ]) {
     await page.evaluate((sky) => window.show({ sky }), sky);
+    assert.equal(await page.locator("canvas").count(), 0);
     assert.equal(
-      await page.locator("canvas").count(),
-      sky === "Pure Dark" ? 0 : 1,
+      await page
+        .locator("html")
+        .evaluate((el) => el.hasAttribute("data-aurora-pure")),
+      sky === "Pure Dark",
     );
   }
-  const playing = () =>
-    page
-      .locator("canvas")
-      .evaluate((el) =>
-        el
-          .getAnimations()
-          .some((animation) => animation.playState === "running"),
-      );
-  await page.evaluate(() => window.show({ sky: "Aurora" }));
-  assert.equal(await playing(), false);
-  await page.evaluate(() => window.show({ motion: true }));
-  assert.equal(await playing(), true);
-  await page.evaluate(() => window.show({ mode: "节能" }, "zh-CN"));
-  await page.getByText("高质量", { exact: true }).waitFor({ timeout: 3000 });
-  assert.equal(await playing(), false);
-  await page.evaluate(() => window.show({ mode: "高质量" }));
-  assert.equal(await playing(), true);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.equal(await playing(), false);
+  assert.equal(await panel.getByRole("slider").count(), 3);
+  assert.equal(
+    await panel.getByRole("slider", { name: "Popup blur" }).getAttribute("max"),
+    "16",
+  );
+  assert.doesNotMatch(
+    await panel.innerText(),
+    /Rendering|Transitions|Animate aurora/,
+  );
+  await page.evaluate(() => window.show({ sky: "Aurora" }, "zh-CN"));
+  await page.getByText("浮层磨砂", { exact: true }).waitFor({ timeout: 3000 });
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 560 });
     assert.ok(

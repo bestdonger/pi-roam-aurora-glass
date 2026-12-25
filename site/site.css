@@ -239,29 +239,6 @@ output {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-#motion {
-  appearance: none;
-  width: 40px;
-  height: 24px;
-  border-radius: 20px;
-  background: var(--line);
-  padding: 4px;
-}
-#motion:before {
-  content: "";
-  display: block;
-  width: 16px;
-  height: 16px;
-  background: var(--ink);
-  border-radius: 50%;
-}
-#motion:checked {
-  background: var(--accent);
-}
-#motion:checked:before {
-  transform: translateX(16px);
-  background: var(--navy);
-}
 #install {
   background: var(--accent);
   color: var(--navy);
