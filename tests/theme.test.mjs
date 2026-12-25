@@ -860,3 +860,74 @@ test("chat width follows both handles, survives remount and resets", async (t) =
   assert.equal(await left.count(), 0);
   assert.deepEqual(errors, []);
 });
+
+test("static highlights stay on controls and respect Eco in both schemes", async (t) => {
+  const { page, root, wait } = await mountHold(t);
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div data-coding-sidebar></div><div data-coding-session></div>
+       <div data-composer><div data-composer-field><input></div></div>
+       <button data-pane-tab data-active></button><div role="menu" data-side></div>`,
+    );
+  });
+  for (const scheme of ["dark", "light"]) {
+    await root.evaluate(
+      (el, value) => (el.dataset.colorScheme = value),
+      scheme,
+    );
+    await wait(scheme);
+    for (const mode of ["自动", "节能"]) {
+      await page.evaluate(
+        ({ key, mode }) => {
+          const profiles = JSON.parse(localStorage.getItem(key));
+          profiles.dark.mode = profiles.light.mode = mode;
+          localStorage.setItem(key, JSON.stringify(profiles));
+          dispatchEvent(new StorageEvent("storage", { key }));
+        },
+        { key: key + ".v2", mode },
+      );
+      const eco = mode === "节能";
+      await page.waitForFunction(
+        (eco) =>
+          (getComputedStyle(document.documentElement)
+            .getPropertyValue("--aurora-frost")
+            .trim() ===
+            "none") ===
+          eco,
+        eco,
+        { timeout: 2000 },
+      );
+      const style = (selector, prop) =>
+        page
+          .locator(selector)
+          .evaluate((el, name) => getComputedStyle(el)[name], prop);
+      for (const selector of [
+        "[data-composer-field]",
+        "[data-pane-tab]",
+        "[data-composer-send]",
+      ]) {
+        assert.equal(
+          (await style(selector, "backgroundImage")).includes(
+            "radial-gradient",
+          ),
+          !eco,
+        );
+        assert.equal(await style(selector, "animationName"), "none");
+      }
+      for (const selector of ["[data-coding-sidebar]", '[role="menu"]'])
+        assert.equal(
+          (await style(selector, "backdropFilter")).includes("blur("),
+          !eco,
+        );
+      assert.equal(
+        await style("[data-coding-session]", "backdropFilter"),
+        "none",
+      );
+      const idle = await style("[data-composer-field]", "boxShadow");
+      await page.locator("[data-composer-field] input").focus();
+      assert.notEqual(await style("[data-composer-field]", "boxShadow"), idle);
+      await page.keyboard.press("Tab");
+    }
+  }
+});

@@ -19,18 +19,19 @@ export type Options = {
 export const defaults: Options = {
   on: true,
   depth: 28,
-  motion: true,
-  blur: 22,
+  motion: false,
+  blur: 5,
   brightness: 72,
   accent: accents.极光青,
   sky: "Aurora",
   speed: "标准",
-  effects: "标准",
+  effects: "关闭",
   mode: "自动",
 };
 export const lightDefaults: Options = {
   ...defaults,
   depth: 62,
+  blur: 15,
   brightness: 42,
   accent: skyAccents.Aurora,
   autoAccent: true,

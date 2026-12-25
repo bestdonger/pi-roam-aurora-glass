@@ -60,27 +60,25 @@ test("theme lifecycle, presets, keyboard and compact layout", async (t) => {
       sky === "Pure Dark" ? 0 : 1,
     );
   }
-  await page.evaluate(() =>
-    window.show({ sky: "Aurora", mode: "节能" }, "zh-CN"),
-  );
+  const playing = () =>
+    page
+      .locator("canvas")
+      .evaluate((el) =>
+        el
+          .getAnimations()
+          .some((animation) => animation.playState === "running"),
+      );
+  await page.evaluate(() => window.show({ sky: "Aurora" }));
+  assert.equal(await playing(), false);
+  await page.evaluate(() => window.show({ motion: true }));
+  assert.equal(await playing(), true);
+  await page.evaluate(() => window.show({ mode: "节能" }, "zh-CN"));
   await page.getByText("高质量", { exact: true }).waitFor({ timeout: 3000 });
-  assert.equal(
-    await page
-      .locator("canvas")
-      .evaluate((el) => getComputedStyle(el).animationPlayState),
-    "paused",
-  );
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await playing(), false);
   await page.evaluate(() => window.show({ mode: "高质量" }));
-  assert.ok(
-    await page
-      .locator("canvas")
-      .evaluate(
-        (el) =>
-          getComputedStyle(el).animationName === "none" ||
-          getComputedStyle(el).animationPlayState === "paused",
-      ),
-  );
+  assert.equal(await playing(), true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await playing(), false);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 560 });
     assert.ok(

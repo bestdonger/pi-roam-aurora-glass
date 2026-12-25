@@ -12,6 +12,17 @@ import {
 } from "../settings.ts";
 const key = "bestdonger.aurora-glass.appearance";
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+test("both appearances default to static glass with optional motion", () => {
+  for (const [profile, blur] of [
+    [defaults, 5],
+    [lightDefaults, 15],
+  ]) {
+    assert.equal(profile.mode, "自动");
+    assert.equal(profile.motion, false);
+    assert.equal(profile.effects, "关闭");
+    assert.equal(profile.blur, blur);
+  }
+});
 test("release manifests and archive contents agree", () => {
   const pkg = json("package.json"),
     plugin = json("plugin.json");

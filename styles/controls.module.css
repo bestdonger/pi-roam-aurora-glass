@@ -83,7 +83,8 @@
     [aria-selected="true"],
     [data-selected]
   ) {
-    background: var(--aurora-selected);
+    background: var(--aurora-sheen), var(--aurora-selected);
+    box-shadow: var(--aurora-edge);
   }
   &:is([data-highlighted], :focus-visible) {
     background-color: var(--aurora-hover);
@@ -130,7 +131,10 @@
   --semantic-color-background-fill-ghost-neutral-hover: var(--aurora-hover);
   --semantic-color-background-fill-ghost-neutral-active: var(--aurora-pressed);
   &[aria-pressed="true"] {
-    background: var(--aurora-selected);
+    background: var(--aurora-sheen), var(--aurora-selected);
+  }
+  &:is([aria-pressed="true"], [data-popup-open]):not(:focus-visible) {
+    box-shadow: var(--aurora-edge);
   }
 }
 .aurora

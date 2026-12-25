@@ -37,18 +37,18 @@
 .aurora
   [data-coding-sidebar]
   [aria-current="page"]:not([data-coding-row], [data-coding-thing]) {
-  background: var(--aurora-selected);
-  box-shadow: inset 0 1px #ffffff29;
+  background: var(--aurora-sheen), var(--aurora-selected);
+  box-shadow: var(--aurora-edge);
 }
 /* Keep the native fade masks and let the sky show through the edges. */
 .aurora [data-transcript-scroller] + div[aria-hidden="true"] {
-  background-color: light-dark(#ffffff66, #0b122966);
+  background-color: light-dark(#ffffff66, #16284066);
 }
 .aurora
   [data-coding-session]
   [data-main-foot]
   > div:first-child:not([data-composer])::before {
-  background-color: light-dark(#ffffffa6, #0b1229a6);
+  background-color: light-dark(#ffffffa6, #162840a6);
 }
 
 .aurora

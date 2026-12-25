@@ -1,6 +1,6 @@
 # Aurora Glass
 
-Aurora Glass adds translucent panels and a moving aurora to Pi Roam in light and dark modes. Choose **Pure** to keep the glass without the aurora.
+Aurora Glass adds translucent panels and an optionally animated aurora to Pi Roam in light and dark modes. Choose **Pure** to keep the glass without the aurora.
 
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
@@ -64,7 +64,7 @@ On upgrade, the old Light default `#007F73` follows the background, even if you 
 | Blur | Lower it for sharper detail behind the glass. Set it to zero to remove blur. |
 | Aurora brightness | Lower it if bright bands distract you while reading. |
 
-Both modes share motion and rendering settings. Pause the aurora or adjust its speed. Auto blurs the sidebar, composer and overlays. High quality adds navigation blur. Eco removes blur and pauses the aurora. The animation also pauses when the tab is hidden or your system requests reduced motion.
+Both modes share motion and rendering settings. New profiles use Auto with a static background and transitions off. You can enable animation and adjust its speed. Auto blurs the sidebar, composer and overlays. High quality adds navigation blur. Eco removes blur and pauses the aurora. The animation also pauses when the tab is hidden or your system requests reduced motion.
 
 Theme changes take 250 ms with Normal transitions and 150 ms with Gentle. Eco, disabled transitions and the system reduced motion setting switch themes immediately.
 

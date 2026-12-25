@@ -7,10 +7,10 @@
   --r18: 18px;
   --aurora-sea: #10233d;
   --aurora-violet: #a5a1ff;
-  --aurora-base: #060b20;
+  --aurora-base: #162840;
   --aurora-ink: #f5f9ff;
-  --aurora-text: #bfcee7;
-  --aurora-muted: #9aaec9;
+  --aurora-text: #d0def0;
+  --aurora-muted: #a5bad3;
   --aurora-info: #83cffa;
   --aurora-success: #83ebc2;
   --aurora-warning: #ffd28a;
@@ -26,10 +26,16 @@
     color-mix(in srgb, var(--aurora-accent) 19%, transparent),
     color-mix(in srgb, var(--aurora-violet) 15%, transparent)
   );
-  --aurora-pane: rgb(10 19 45 / var(--aurora-depth));
+  --aurora-pane: rgb(20 36 59 / var(--aurora-depth));
   --aurora-glass:
     linear-gradient(130deg, #d0efff12, transparent 65%), var(--aurora-pane);
-  --aurora-overlay: linear-gradient(140deg, #1a3352f5, #131736f7);
+  --aurora-overlay: linear-gradient(140deg, #1a3352df, #131f39eb);
+  --aurora-composer: linear-gradient(
+    118deg,
+    #234763ce,
+    #203654d9 48%,
+    #363b68cb
+  );
   --aurora-message: linear-gradient(120deg, #22516bc9, #443d76b3);
   --aurora-card: linear-gradient(115deg, #12314b99, #201f4599);
   --aurora-inset: #08193270;
@@ -37,8 +43,8 @@
     inset 0 1px #e8fbff50, inset 1px 0 #eaffff24, 0 10px 32px #02051c44;
   --aurora-shadow: 0 18px 56px #01051b80;
   --aurora-duration: var(--aurora-timing);
-  --semantic-color-background-canvas: #0b1229;
-  --semantic-color-background-surface: #141e39;
+  --semantic-color-background-canvas: var(--aurora-base);
+  --semantic-color-background-surface: #1c304a;
   --semantic-color-text-primary: var(--aurora-ink);
   --semantic-color-text-secondary: var(--aurora-text);
   --semantic-color-icon-secondary: #b6cbe7;
@@ -94,19 +100,20 @@
     linear-gradient(140deg, var(--aurora-wash), transparent 85%),
     linear-gradient(
       20deg,
-      color-mix(in srgb, var(--aurora-right) 10%, transparent),
+      color-mix(in srgb, var(--aurora-left) 12%, transparent),
       transparent 54%
     ),
     var(--aurora-pane);
   --aurora-overlay: linear-gradient(
     140deg,
-    #fffffff7,
-    color-mix(in srgb, var(--aurora-left) 7%, #fffffff7)
+    #ffffffe6,
+    color-mix(in srgb, var(--aurora-left) 7%, #ffffffed)
   );
   --aurora-composer: linear-gradient(
     130deg,
-    #fffffff7,
-    color-mix(in srgb, var(--aurora-left) 16%, #ffffffec)
+    color-mix(in srgb, var(--aurora-left) 13%, #ffffffed),
+    #fffffff2 46%,
+    color-mix(in srgb, var(--aurora-right) 14%, #ffffffed)
   );
   --aurora-message: linear-gradient(
     120deg,
@@ -118,11 +125,23 @@
   --aurora-rim:
     inset 0 1px #fff, inset 0 0 0 1px var(--aurora-line),
     0 8px 26px color-mix(in srgb, var(--aurora-tint) 10%, transparent);
-  --aurora-shadow: 0 18px 56px
-    color-mix(in srgb, var(--aurora-tint) 17%, transparent);
+  --aurora-shadow: 0 10px 28px
+    color-mix(in srgb, var(--aurora-tint) 12%, transparent);
   --semantic-color-background-canvas: var(--aurora-base);
   --semantic-color-background-surface: #fff;
   --semantic-color-icon-secondary: var(--aurora-muted);
+}
+/* Keep reflections near the edges, clear of text and the caret. */
+.aurora:root {
+  --aurora-sheen: radial-gradient(
+    ellipse 75% 52% at 18% -14%,
+    light-dark(#ffffffed, #e0f7ff35),
+    transparent
+  );
+  --aurora-edge:
+    inset 0 1px light-dark(#fff, #e8fbff61),
+    inset 0 -1px light-dark(#28567024, #9cdcff2e),
+    inset 0 0 0 1px light-dark(#28476919, #d2eeff1a);
 }
 .aurora:root[data-aurora-pure] {
   --aurora-base: #000;
@@ -131,10 +150,16 @@
   --aurora-base: #fff;
 }
 .aurora.light body {
-  background: linear-gradient(#ffffff52, #ffffff52), var(--aurora-backdrop);
+  background:
+    radial-gradient(
+      ellipse 64% 48% at 18% 101%,
+      color-mix(in srgb, var(--aurora-left) 44%, white),
+      transparent
+    ),
+    linear-gradient(#ffffff52, #ffffff52), var(--aurora-backdrop);
 }
-.aurora.light[data-aurora-pure] body {
-  background: #fff;
+.aurora[data-aurora-pure] body {
+  background: var(--aurora-base);
 }
 .aurora.light [data-coding-session] {
   background-color: #ffffff80;
@@ -145,6 +170,8 @@
   --semantic-color-background-fill-secondary-negative: #ffe9ed;
 }
 .aurora.eco:root {
+  --aurora-sheen: none;
+  --aurora-edge: inset 0 0 0 1px var(--aurora-line);
   --aurora-rim: inset 0 0 0 1px var(--aurora-line);
   --aurora-shadow: 0 6px 12px light-dark(#1c365420, #01051b55);
   --aurora-overlay: light-dark(#fff, #121e39);
@@ -152,7 +179,20 @@
 .aurora body {
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 3% 42%, var(--aurora-left), transparent 52%),
-    radial-gradient(ellipse at 90% 62%, var(--aurora-right), transparent 50%),
+    radial-gradient(
+      ellipse 65% 53% at 18% 101%,
+      color-mix(in srgb, var(--aurora-left) 35%, #365878),
+      transparent
+    ),
+    radial-gradient(
+      ellipse at 3% 42%,
+      color-mix(in srgb, var(--aurora-left) 58%, #24496a),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 90% 62%,
+      color-mix(in srgb, var(--aurora-right) 58%, #34496b),
+      transparent 60%
+    ),
     var(--aurora-base);
 }

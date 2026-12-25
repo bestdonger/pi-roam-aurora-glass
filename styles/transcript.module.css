@@ -1,9 +1,11 @@
 .aurora [data-composer] [data-composer-field] {
-  background: var(--aurora-composer, var(--aurora-message));
+  --field-shadow:
+    var(--aurora-edge), 0 5px 16px light-dark(#214d681a, #02091c40);
+  background: var(--aurora-sheen), var(--aurora-composer);
   border-color: light-dark(var(--aurora-line), #d0edff38);
   border-radius: var(--r18);
   backdrop-filter: var(--aurora-frost);
-  box-shadow: var(--aurora-rim);
+  box-shadow: var(--field-shadow);
   caret-color: var(--aurora-accent);
 }
 /* Keep WebKit's backdrop sampling away from the scrolling transcript edge.
@@ -23,8 +25,8 @@
 .aurora [data-composer] [data-composer-field]:focus-within {
   border-color: color-mix(in srgb, var(--aurora-accent) 64%, transparent);
   box-shadow:
-    var(--aurora-rim),
-    0 0 18px var(--aurora-hover);
+    var(--field-shadow),
+    0 0 0 3px var(--aurora-hover);
 }
 .aurora
   [data-composer-field]
@@ -120,12 +122,15 @@
   border-radius: var(--r6);
 }
 .aurora [data-composer-send]:enabled {
-  background: var(--aurora-accent);
+  background: var(--aurora-sheen), var(--aurora-accent);
+  &:not(:focus-visible) {
+    box-shadow: var(--aurora-edge);
+  }
   color: light-dark(white, #060b20);
   border-radius: 50%;
 }
 .aurora [data-composer-send]:enabled:hover {
-  background: color-mix(
+  background-color: color-mix(
     in srgb,
     var(--aurora-accent) 65%,
     light-dark(black, white)
